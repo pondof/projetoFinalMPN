@@ -6,12 +6,6 @@
 % No Overleaf, envie esta pasta inteira e escolha o compilador XeLaTeX.
 \documentclass[11pt,a4paper]{article}
 
-% ---------------------------------------------------------------------
-% Preencha antes de entregar
-\newcommand{\aluno}{[nome completo]}
-\newcommand{\matricula}{[número]}
-% ---------------------------------------------------------------------
-
 \usepackage[brazilian]{babel}
 \usepackage{fontspec}
 \setmainfont{texgyreheros}[
@@ -26,7 +20,6 @@
 \usepackage{graphicx}
 \usepackage{array, longtable}
 \usepackage{float}
-\usepackage{pdflscape}
 \usepackage{enumitem}
 \usepackage{titlesec}
 \usepackage{fancyhdr}
@@ -37,7 +30,8 @@
 \usepackage[hyphens]{url} % nomes de arquivo quebram só nos hífens
 \urlstyle{same}
 \usepackage[hidelinks, bookmarksopen, pdflang={pt-BR},
-  pdftitle={Descoberta e modelagem do processo de pedidos de orçamento da Rigare}]{hyperref}
+  pdftitle={Descoberta e modelagem do processo de pedidos de orçamento da Rigare},
+  pdfauthor={Carlos Alberto de Lima Neto; Guilherme Augusto Pondofe Santana}]{hyperref}
 
 % ---------- cores (as mesmas da versão anterior em .docx)
 \definecolor{verdeescuro}{HTML}{1F3A2B}
@@ -88,26 +82,15 @@
 % ---------- figuras
 \newcommand{\fonte}[1]{\par{\centering\small\itshape #1\par}}
 
-% Página na horizontal com um diagrama BPMN em PDF vetorial.
-% #1 título da seção, #2 arquivo, #3 legenda, #4 fonte
-\newcommand{\diagrama}[4]{%
-  \clearpage
-  \newgeometry{top=1.5cm, bottom=1.5cm, left=1.5cm, right=1.5cm, nohead, nofoot}%
-  \begin{landscape}%
-    \thispagestyle{empty}%
-    {\raggedleft\cabecalho\par}%
-    \vspace{-8pt}%
-    \subsection{#1}%
-    \begin{center}%
-      \includegraphics[width=\linewidth, height=14cm, keepaspectratio]{#2}%
-      \captionof{figure}{#3}%
-      \fonte{#4}%
-    \end{center}%
-    \vfill
-    {\centering\rodape\par}%
-  \end{landscape}%
-  \restoregeometry
-}
+% Diagrama BPMN em PDF vetorial, na largura do texto (amplie o PDF para ler os detalhes).
+% #1 arquivo, #2 legenda, #3 fonte
+\newcommand{\diagrama}[3]{%
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{#1}
+    \caption{#2}
+    \fonte{#3}
+  \end{figure}}
 
 \begin{document}
 
@@ -130,9 +113,10 @@
 
 \vspace*{\stretch{1.1}}
 
-{\fontsize{11}{14}\selectfont Aluno: \aluno\par}
-\vspace{4pt}
-{\fontsize{11}{14}\selectfont Matrícula: \matricula\par}
+{\fontsize{11}{14}\selectfont\bfseries Alunos\par}
+\vspace{6pt}
+{\fontsize{11}{15}\selectfont Carlos Alberto de Lima Neto\par
+Guilherme Augusto Pondofe Santana\par}
 
 \vspace*{\stretch{0.9}}
 
@@ -450,10 +434,11 @@ Anotações de texto & H2, H5, H7 e canais observados & Deixam visível no próp
 \end{longtable}
 \endgroup
 
-O diagrama completo do Processo 1 está na página seguinte e no arquivo \nolinkurl{processo-1-atendimento-orcamento-asis.png}, em alta resolução.
+O diagrama completo do Processo 1 está na Figura 2, a seguir, e no arquivo \nolinkurl{processo-1-atendimento-orcamento-asis.png}, em alta resolução.
 
-% ======================================================================
-\diagrama{5.6 Diagrama do Processo 1}{figuras/processo-1-atendimento-orcamento-asis.pdf}{Processo 1 (AS-IS): atendimento a pedido de orçamento}{Fonte: elaborado pelo autor (arquivo \nolinkurl{processo-1-atendimento-orcamento-asis.bpmn}).}
+\Needspace*{17\baselineskip}
+\subsection{5.6 Diagrama do Processo 1}
+\diagrama{figuras/processo-1-atendimento-orcamento-asis.png}{Processo 1 (AS-IS): atendimento a pedido de orçamento}{Fonte: elaborado pelo autor (arquivo \nolinkurl{processo-1-atendimento-orcamento-asis.bpmn}).}
 
 \subsection{5.7 Pontos fracos para a análise}
 
@@ -591,10 +576,11 @@ Pool do Suporte técnico & Parte inferior do diagrama & O suporte é outra organ
 \end{longtable}
 \endgroup
 
-O diagrama completo do Processo 2 está na página seguinte e no arquivo \nolinkurl{processo-2-captacao-orcamento-site-tobe.png}, em alta resolução.
+O diagrama completo do Processo 2 está na Figura 3, a seguir, e no arquivo \nolinkurl{processo-2-captacao-orcamento-site-tobe.png}, em alta resolução.
 
-% ======================================================================
-\diagrama{6.6 Diagrama do Processo 2}{figuras/processo-2-captacao-orcamento-site-tobe.pdf}{Processo 2 (TO-BE): captação de pedido de orçamento pelo site}{Fonte: elaborado pelo autor (arquivo \nolinkurl{processo-2-captacao-orcamento-site-tobe.bpmn}).}
+\Needspace*{21\baselineskip}
+\subsection{6.6 Diagrama do Processo 2}
+\diagrama{figuras/processo-2-captacao-orcamento-site-tobe.png}{Processo 2 (TO-BE): captação de pedido de orçamento pelo site}{Fonte: elaborado pelo autor (arquivo \nolinkurl{processo-2-captacao-orcamento-site-tobe.bpmn}).}
 
 \Needspace*{14\baselineskip}
 \subsection{6.7 O que muda em relação ao AS-IS}
