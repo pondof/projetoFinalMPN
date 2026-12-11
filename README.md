@@ -1,6 +1,6 @@
 # Projeto final de MPN: processo de pedidos de orçamento da Rigare
 
-Projeto da disciplina DIM0520 – Modelagem de Processos de Negócio (UFRN).
+Projeto da disciplina DIM0520 – Modelagem de Processos de Negócio (UFRN), de Carlos Alberto de Lima Neto e Guilherme Augusto Pondofe Santana.
 
 O trabalho descobre e modela em BPMN como um pedido de orçamento chega à Rigare Soluções em Irrigação e o que acontece com ele até virar, ou não, um contrato. Há dois modelos: o processo atual (AS-IS) e a captação de pedidos pelo site novo (TO-BE).
 
@@ -31,5 +31,3 @@ tectonic relatorio-descoberta-rigare.tex --outdir ..
 ```
 
 O PDF sai em `projeto-rigare/relatorio-descoberta-rigare.pdf`. No Overleaf, envie a pasta `latex/` e escolha o compilador XeLaTeX.
-
-Nome e matrícula da capa ficam no começo do `.tex`, nos comandos `\aluno` e `\matricula`.
