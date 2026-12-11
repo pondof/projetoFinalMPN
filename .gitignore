@@ -5,5 +5,15 @@
 ~$*
 .~lock.*#
 
+# Arquivos intermediários do LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.xdv
+
 # Dependências, caso algum script seja rodado aqui
 node_modules/
