@@ -1,0 +1,529 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_P1" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_Cliente" name="Cliente (condomínio, empresa, produtor rural, campo esportivo ou residência)" />
+    <bpmn:participant id="Participant_Rigare" name="Rigare Soluções em Irrigação" processRef="Process_Rigare_AsIs" />
+    <bpmn:messageFlow id="Msg_Pedido" name="pedido de orçamento (telefone, WhatsApp ou e-mail)" sourceRef="Participant_Cliente" targetRef="Start_Pedido" />
+    <bpmn:messageFlow id="Msg_Visita" name="data da visita" sourceRef="Task_Agendar" targetRef="Participant_Cliente" />
+    <bpmn:messageFlow id="Msg_Desistencia" name="desistência" sourceRef="Participant_Cliente" targetRef="Boundary_Desistencia" />
+    <bpmn:messageFlow id="Msg_Proposta" name="proposta" sourceRef="Task_Enviar" targetRef="Participant_Cliente" />
+    <bpmn:messageFlow id="Msg_Resposta" name="resposta à proposta" sourceRef="Participant_Cliente" targetRef="Catch_Resposta" />
+    <bpmn:messageFlow id="Msg_Contrato" name="contrato" sourceRef="Task_Formalizar" targetRef="Participant_Cliente" />
+    <bpmn:textAnnotation id="Ann_Geral">
+      <bpmn:text>Modelo AS-IS hipotético. Fluxo interno inferido de documentos e da observação; as hipóteses H1 a H9 serão validadas na entrevista com o proprietário.</bpmn:text>
+    </bpmn:textAnnotation>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Rigare_AsIs" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Process_Rigare_AsIs">
+      <bpmn:lane id="Lane_Atendimento" name="Atendimento">
+        <bpmn:flowNodeRef>Start_Pedido</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Anotar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_AjusteMerge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Enviar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Aguardar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Catch_Resposta</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Timer_Prazo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_SemResposta</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Resposta</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Formalizar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Contratado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Recusada</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Tecnica" name="Equipe técnica">
+        <bpmn:flowNodeRef>Sub_Preparar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Boundary_Desistencia</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Desistencia</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Ajustar</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Pedido" name="Pedido de orçamento recebido">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MED_Start_Pedido" />
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Anotar" name="Anotar dados do pedido">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DOA_Anotacao">
+        <bpmn:targetRef>Data_Anotacao</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:dataObjectReference id="Data_Anotacao" name="Anotação do pedido" dataObjectRef="DO_Data_Anotacao" />
+    <bpmn:dataObject id="DO_Data_Anotacao" />
+    <bpmn:subProcess id="Sub_Preparar" name="Preparar proposta técnica">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+      <bpmn:startEvent id="Sub_Start" name="Pedido encaminhado">
+        <bpmn:outgoing>Flow_s1</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:task id="Task_Analisar" name="Analisar necessidade do cliente">
+        <bpmn:incoming>Flow_s1</bpmn:incoming>
+        <bpmn:outgoing>Flow_s2</bpmn:outgoing>
+      </bpmn:task>
+      <bpmn:exclusiveGateway id="Gw_Visita" name="Visita técnica necessária?">
+        <bpmn:incoming>Flow_s2</bpmn:incoming>
+        <bpmn:outgoing>Flow_s3</bpmn:outgoing>
+        <bpmn:outgoing>Flow_s4</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:task id="Task_Agendar" name="Agendar visita técnica">
+        <bpmn:incoming>Flow_s3</bpmn:incoming>
+        <bpmn:outgoing>Flow_s5</bpmn:outgoing>
+      </bpmn:task>
+      <bpmn:task id="Task_Levantar" name="Realizar levantamento da área">
+        <bpmn:incoming>Flow_s5</bpmn:incoming>
+        <bpmn:outgoing>Flow_s6</bpmn:outgoing>
+      </bpmn:task>
+      <bpmn:exclusiveGateway id="Gw_VisitaMerge">
+        <bpmn:incoming>Flow_s4</bpmn:incoming>
+        <bpmn:incoming>Flow_s6</bpmn:incoming>
+        <bpmn:outgoing>Flow_s7</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:task id="Task_Elaborar" name="Elaborar projeto e orçamento">
+        <bpmn:incoming>Flow_s7</bpmn:incoming>
+        <bpmn:outgoing>Flow_s8</bpmn:outgoing>
+      </bpmn:task>
+      <bpmn:endEvent id="Sub_End" name="Proposta técnica pronta">
+        <bpmn:incoming>Flow_s8</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_s1" sourceRef="Sub_Start" targetRef="Task_Analisar" />
+      <bpmn:sequenceFlow id="Flow_s2" sourceRef="Task_Analisar" targetRef="Gw_Visita" />
+      <bpmn:sequenceFlow id="Flow_s3" name="sim" sourceRef="Gw_Visita" targetRef="Task_Agendar">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">sim</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_s4" name="não" sourceRef="Gw_Visita" targetRef="Gw_VisitaMerge">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">não</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_s5" sourceRef="Task_Agendar" targetRef="Task_Levantar" />
+      <bpmn:sequenceFlow id="Flow_s6" sourceRef="Task_Levantar" targetRef="Gw_VisitaMerge" />
+      <bpmn:sequenceFlow id="Flow_s7" sourceRef="Gw_VisitaMerge" targetRef="Task_Elaborar" />
+      <bpmn:sequenceFlow id="Flow_s8" sourceRef="Task_Elaborar" targetRef="Sub_End" />
+    </bpmn:subProcess>
+    <bpmn:boundaryEvent id="Boundary_Desistencia" name="Desistência do cliente recebida" attachedToRef="Sub_Preparar">
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MED_Boundary_Desistencia" />
+    </bpmn:boundaryEvent>
+    <bpmn:endEvent id="End_Desistencia" name="Pedido perdido por desistência">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="Gw_AjusteMerge">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="Task_Enviar" name="Enviar proposta ao cliente">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+      <bpmn:dataInputAssociation id="DIA_Proposta">
+        <bpmn:sourceRef>Data_Proposta</bpmn:sourceRef>
+      </bpmn:dataInputAssociation>
+    </bpmn:sendTask>
+    <bpmn:dataObjectReference id="Data_Proposta" name="Proposta" dataObjectRef="DO_Data_Proposta" />
+    <bpmn:dataObject id="DO_Data_Proposta" />
+    <bpmn:eventBasedGateway id="Gw_Aguardar">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="Catch_Resposta" name="Resposta do cliente recebida">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MED_Catch_Resposta" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Timer_Prazo" name="Prazo da proposta vencido">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TED_Timer_Prazo" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="End_SemResposta" name="Pedido perdido sem resposta">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="Gw_Resposta" name="Resposta do cliente?">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Formalizar" name="Formalizar contratação">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Contratado" name="Serviço contratado">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="End_Recusada" name="Proposta recusada">
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Task_Ajustar" name="Ajustar proposta">
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_Pedido" targetRef="Task_Anotar" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_Anotar" targetRef="Sub_Preparar" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Boundary_Desistencia" targetRef="End_Desistencia" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Sub_Preparar" targetRef="Gw_AjusteMerge" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Gw_AjusteMerge" targetRef="Task_Enviar" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_Enviar" targetRef="Gw_Aguardar" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Gw_Aguardar" targetRef="Catch_Resposta" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Gw_Aguardar" targetRef="Timer_Prazo" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Timer_Prazo" targetRef="End_SemResposta" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Catch_Resposta" targetRef="Gw_Resposta" />
+    <bpmn:sequenceFlow id="Flow_11" name="aceita" sourceRef="Gw_Resposta" targetRef="Task_Formalizar">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">aceita</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="Task_Formalizar" targetRef="End_Contratado" />
+    <bpmn:sequenceFlow id="Flow_13" name="recusa" sourceRef="Gw_Resposta" targetRef="End_Recusada">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">recusa</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_14" name="pede ajuste" sourceRef="Gw_Resposta" targetRef="Task_Ajustar">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">pede ajuste</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="Task_Ajustar" targetRef="Gw_AjusteMerge" />
+    <bpmn:textAnnotation id="Ann_Canais">
+      <bpmn:text>Observação (04/11/2026): o site mostra telefone fixo, dois celulares e dois e-mails, sem formulário nem botão de WhatsApp. Tentativas sem resposta não chegam a iniciar o processo.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Ann_H2">
+      <bpmn:text>H2: registro informal (papel, agenda ou conversa no WhatsApp), sem a origem do pedido.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Ann_H5">
+      <bpmn:text>H5: sem prazo de validade nem lembrete definidos para cobrar a resposta.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Ann_H7">
+      <bpmn:text>H7: o cliente pode desistir durante a preparação.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_Canais" associationDirection="None" sourceRef="Ann_Canais" targetRef="Start_Pedido" />
+    <bpmn:association id="Assoc_H2" associationDirection="None" sourceRef="Ann_H2" targetRef="Task_Anotar" />
+    <bpmn:association id="Assoc_H5" associationDirection="None" sourceRef="Ann_H5" targetRef="Gw_Aguardar" />
+    <bpmn:association id="Assoc_H7" associationDirection="None" sourceRef="Ann_H7" targetRef="Boundary_Desistencia" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_Cliente_di" bpmnElement="Participant_Cliente" isHorizontal="true">
+        <dc:Bounds x="160" y="40" width="2330" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Rigare_di" bpmnElement="Participant_Rigare" isHorizontal="true">
+        <dc:Bounds x="160" y="170" width="2330" height="680" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Tecnica_di" bpmnElement="Lane_Tecnica" isHorizontal="true">
+        <dc:Bounds x="190" y="510" width="2300" height="340" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Atendimento_di" bpmnElement="Lane_Atendimento" isHorizontal="true">
+        <dc:Bounds x="190" y="170" width="2300" height="340" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Pedido_di" bpmnElement="Start_Pedido">
+        <dc:Bounds x="262" y="282" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="292" y="238" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Anotar_di" bpmnElement="Task_Anotar">
+        <dc:Bounds x="390" y="260" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Data_Anotacao_di" bpmnElement="Data_Anotacao">
+        <dc:Bounds x="422" y="407" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="395" y="462" width="90" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sub_Preparar_di" bpmnElement="Sub_Preparar" isExpanded="true">
+        <dc:Bounds x="550" y="550" width="910" height="260" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sub_Start_di" bpmnElement="Sub_Start">
+        <dc:Bounds x="572" y="717" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="546" y="760" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Analisar_di" bpmnElement="Task_Analisar">
+        <dc:Bounds x="640" y="695" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Visita_di" bpmnElement="Gw_Visita" isMarkerVisible="true">
+        <dc:Bounds x="775" y="710" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="756" y="765" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Agendar_di" bpmnElement="Task_Agendar">
+        <dc:Bounds x="850" y="575" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Levantar_di" bpmnElement="Task_Levantar">
+        <dc:Bounds x="990" y="575" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_VisitaMerge_di" bpmnElement="Gw_VisitaMerge" isMarkerVisible="true">
+        <dc:Bounds x="1145" y="710" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Elaborar_di" bpmnElement="Task_Elaborar">
+        <dc:Bounds x="1260" y="695" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sub_End_di" bpmnElement="Sub_End">
+        <dc:Bounds x="1392" y="717" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1366" y="760" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_s1_di" bpmnElement="Flow_s1">
+        <di:waypoint x="608" y="735" />
+        <di:waypoint x="640" y="735" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_s2_di" bpmnElement="Flow_s2">
+        <di:waypoint x="740" y="735" />
+        <di:waypoint x="775" y="735" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_s3_di" bpmnElement="Flow_s3">
+        <di:waypoint x="800" y="710" />
+        <di:waypoint x="800" y="615" />
+        <di:waypoint x="850" y="615" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="808" y="655" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_s4_di" bpmnElement="Flow_s4">
+        <di:waypoint x="825" y="735" />
+        <di:waypoint x="1145" y="735" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="832" y="716" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_s5_di" bpmnElement="Flow_s5">
+        <di:waypoint x="950" y="615" />
+        <di:waypoint x="990" y="615" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_s6_di" bpmnElement="Flow_s6">
+        <di:waypoint x="1090" y="615" />
+        <di:waypoint x="1170" y="615" />
+        <di:waypoint x="1170" y="710" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_s7_di" bpmnElement="Flow_s7">
+        <di:waypoint x="1195" y="735" />
+        <di:waypoint x="1260" y="735" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_s8_di" bpmnElement="Flow_s8">
+        <di:waypoint x="1360" y="735" />
+        <di:waypoint x="1392" y="735" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="End_Desistencia_di" bpmnElement="End_Desistencia">
+        <dc:Bounds x="1530" y="532" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1504" y="575" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_AjusteMerge_di" bpmnElement="Gw_AjusteMerge" isMarkerVisible="true">
+        <dc:Bounds x="1625" y="275" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Enviar_di" bpmnElement="Task_Enviar">
+        <dc:Bounds x="1720" y="260" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Data_Proposta_di" bpmnElement="Data_Proposta">
+        <dc:Bounds x="1752" y="407" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1745" y="462" width="50" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Aguardar_di" bpmnElement="Gw_Aguardar">
+        <dc:Bounds x="1875" y="275" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Resposta_di" bpmnElement="Catch_Resposta">
+        <dc:Bounds x="1992" y="282" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1965" y="325" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Timer_Prazo_di" bpmnElement="Timer_Prazo">
+        <dc:Bounds x="1882" y="407" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1840" y="450" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_SemResposta_di" bpmnElement="End_SemResposta">
+        <dc:Bounds x="1992" y="407" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1965" y="450" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Resposta_di" bpmnElement="Gw_Resposta" isMarkerVisible="true">
+        <dc:Bounds x="2095" y="275" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2128" y="330" width="70" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Formalizar_di" bpmnElement="Task_Formalizar">
+        <dc:Bounds x="2200" y="260" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Contratado_di" bpmnElement="End_Contratado">
+        <dc:Bounds x="2362" y="282" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2343" y="325" width="74" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Recusada_di" bpmnElement="End_Recusada">
+        <dc:Bounds x="2102" y="197" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2145" y="208" width="60" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Ajustar_di" bpmnElement="Task_Ajustar">
+        <dc:Bounds x="1830" y="650" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ann_Canais_di" bpmnElement="Ann_Canais">
+        <dc:Bounds x="232" y="372" width="160" height="120" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ann_H2_di" bpmnElement="Ann_H2">
+        <dc:Bounds x="560" y="190" width="200" height="55" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ann_H5_di" bpmnElement="Ann_H5">
+        <dc:Bounds x="1800" y="185" width="180" height="45" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ann_H7_di" bpmnElement="Ann_H7">
+        <dc:Bounds x="1470" y="440" width="122" height="58" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Boundary_Desistencia_di" bpmnElement="Boundary_Desistencia">
+        <dc:Bounds x="1424" y="532" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1330" y="516" width="100" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="298" y="300" />
+        <di:waypoint x="390" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="490" y="300" />
+        <di:waypoint x="520" y="300" />
+        <di:waypoint x="520" y="680" />
+        <di:waypoint x="550" y="680" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="1460" y="550" />
+        <di:waypoint x="1530" y="550" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <di:waypoint x="1460" y="760" />
+        <di:waypoint x="1605" y="760" />
+        <di:waypoint x="1605" y="300" />
+        <di:waypoint x="1625" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <di:waypoint x="1675" y="300" />
+        <di:waypoint x="1720" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <di:waypoint x="1820" y="300" />
+        <di:waypoint x="1875" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <di:waypoint x="1925" y="300" />
+        <di:waypoint x="1992" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <di:waypoint x="1900" y="325" />
+        <di:waypoint x="1900" y="407" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9">
+        <di:waypoint x="1918" y="425" />
+        <di:waypoint x="1992" y="425" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <di:waypoint x="2028" y="300" />
+        <di:waypoint x="2095" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <di:waypoint x="2145" y="300" />
+        <di:waypoint x="2200" y="300" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2150" y="282" width="36" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <di:waypoint x="2300" y="300" />
+        <di:waypoint x="2362" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
+        <di:waypoint x="2120" y="275" />
+        <di:waypoint x="2120" y="233" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2080" y="250" width="34" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
+        <di:waypoint x="2120" y="325" />
+        <di:waypoint x="2120" y="690" />
+        <di:waypoint x="1930" y="690" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2128" y="600" width="62" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
+        <di:waypoint x="1830" y="690" />
+        <di:waypoint x="1650" y="690" />
+        <di:waypoint x="1650" y="325" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_Canais_di" bpmnElement="Assoc_Canais">
+        <di:waypoint x="280" y="372" />
+        <di:waypoint x="280" y="318" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_H2_di" bpmnElement="Assoc_H2">
+        <di:waypoint x="560" y="218" />
+        <di:waypoint x="490" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_H5_di" bpmnElement="Assoc_H5">
+        <di:waypoint x="1900" y="230" />
+        <di:waypoint x="1900" y="275" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_H7_di" bpmnElement="Assoc_H7">
+        <di:waypoint x="1470" y="498" />
+        <di:waypoint x="1453" y="536" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Ann_Geral_di" bpmnElement="Ann_Geral">
+        <dc:Bounds x="160" y="870" width="560" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DOA_Anotacao_di" bpmnElement="DOA_Anotacao">
+        <di:waypoint x="440" y="340" />
+        <di:waypoint x="440" y="407" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DIA_Proposta_di" bpmnElement="DIA_Proposta">
+        <di:waypoint x="1770" y="407" />
+        <di:waypoint x="1770" y="340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_Pedido_di" bpmnElement="Msg_Pedido">
+        <di:waypoint x="280" y="120" />
+        <di:waypoint x="280" y="282" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="288" y="126" width="170" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_Visita_di" bpmnElement="Msg_Visita">
+        <di:waypoint x="900" y="575" />
+        <di:waypoint x="900" y="120" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="908" y="133" width="80" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_Desistencia_di" bpmnElement="Msg_Desistencia">
+        <di:waypoint x="1442" y="120" />
+        <di:waypoint x="1442" y="532" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1450" y="133" width="70" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_Proposta_di" bpmnElement="Msg_Proposta">
+        <di:waypoint x="1770" y="260" />
+        <di:waypoint x="1770" y="120" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1778" y="133" width="50" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_Resposta_di" bpmnElement="Msg_Resposta">
+        <di:waypoint x="2010" y="120" />
+        <di:waypoint x="2010" y="282" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2018" y="133" width="100" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_Contrato_di" bpmnElement="Msg_Contrato">
+        <di:waypoint x="2250" y="260" />
+        <di:waypoint x="2250" y="120" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2258" y="133" width="50" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
