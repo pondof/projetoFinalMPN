@@ -1,9 +1,16 @@
 // Gera o relatório de descoberta de processos da Rigare em .docx.
 // Uso: node build-relatorio.js <saida.docx> <img_contato.png> <img_p1.png> <img_p2.png>
+// Todas as páginas ficam em retrato: o Pages não aceita seções em paisagem e as converte
+// em retrato, espremendo os diagramas. Por isso cada diagrama entra girado 90° (sentido
+// anti-horário, com o topo voltado para a margem esquerda) e ocupa a página inteira.
+// A rotação usa o sips do macOS.
 const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { execFileSync } = require('child_process');
 const {
   Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, ImageRun,
-  AlignmentType, HeadingLevel, WidthType, ShadingType, BorderStyle, PageOrientation,
+  AlignmentType, HeadingLevel, WidthType, ShadingType, BorderStyle,
   LevelFormat, Header, Footer, PageNumber, PageBreak, TableLayoutType,
 } = require('docx');
 
@@ -11,8 +18,11 @@ const [OUT, IMG_CONTATO, IMG_P1, IMG_P2] = process.argv.slice(2);
 const FONT = 'Arial';
 const A4 = { width: 11906, height: 16838 };
 const PORTRAIT_MARGIN = { top: 1701, left: 1701, right: 1134, bottom: 1134 };
-const LAND_MARGIN = { top: 1134, left: 1134, right: 1134, bottom: 1134 };
 const CW = A4.width - PORTRAIT_MARGIN.left - PORTRAIT_MARGIN.right; // 9071 DXA
+// Área para um diagrama girado, em px de 96 dpi: largura útil da página (9071 DXA = 604 px)
+// por 22 cm de altura, o que deixa espaço para o título da seção, a legenda e a fonte.
+const FIG_MAX_W = Math.floor(CW / 15);
+const FIG_MAX_H = 830;
 const HEAD_FILL = 'DDE8E0';
 
 // ---------- texto com **negrito**
@@ -77,6 +87,12 @@ function fit(path, maxW, maxH) {
   const s = Math.min(maxW / w, maxH / h);
   return [Math.round(w * s), Math.round(h * s)];
 }
+// Gira o PNG 90° no sentido anti-horário (sips -r gira no sentido horário, daí 270).
+function rotated(src) {
+  const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'rigare-')), path.basename(src));
+  execFileSync('sips', ['-r', '270', src, '--out', out], { stdio: 'ignore' });
+  return out;
+}
 
 // ---------- cabeçalho e rodapé
 const header = () => ({ default: new Header({ children: [new Paragraph({ alignment: AlignmentType.RIGHT,
@@ -84,7 +100,6 @@ const header = () => ({ default: new Header({ children: [new Paragraph({ alignme
 const footer = () => ({ default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER,
   children: [new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 18, color: '6B7A70' })] })] }) });
 const portrait = { page: { size: A4, margin: PORTRAIT_MARGIN } };
-const landscape = { page: { size: { width: A4.width, height: A4.height, orientation: PageOrientation.LANDSCAPE }, margin: LAND_MARGIN } };
 
 // =====================================================================
 // CAPA
@@ -316,12 +331,13 @@ const s5a = [
     ['Anotações de texto', 'H2, H5, H7 e canais observados', 'Deixam visível no próprio diagrama o que é hipótese e o que foi observado'],
   ], [26, 26, 48]),
   spacer(),
-  P('O diagrama completo do Processo 1 está na página seguinte e no arquivo processo-1-atendimento-orcamento-asis.png, em alta resolução.'),
+  P('O diagrama completo do Processo 1 está na página seguinte, girado para ocupar a folha inteira, e no arquivo processo-1-atendimento-orcamento-asis.png, em alta resolução.'),
 ];
-const [p1w, p1h] = fit(IMG_P1, 975, 560);
+const IMG_P1_ROT = rotated(IMG_P1);
+const [p1w, p1h] = fit(IMG_P1_ROT, FIG_MAX_W, FIG_MAX_H);
 const s5fig = [
   H2('5.6 Diagrama do Processo 1'),
-  image(IMG_P1, p1w, p1h),
+  image(IMG_P1_ROT, p1w, p1h),
   caption('Figura 2 – Processo 1 (AS-IS): atendimento a pedido de orçamento'),
   source('Fonte: elaborado pelo autor (arquivo processo-1-atendimento-orcamento-asis.bpmn).'),
 ];
@@ -424,12 +440,13 @@ const s6a = [
     ['Pool do Suporte técnico', 'Parte inferior do diagrama', 'O suporte é outra organização, então recebe um fluxo de mensagem'],
   ], [28, 26, 46]),
   spacer(),
-  P('O diagrama completo do Processo 2 está na página seguinte e no arquivo processo-2-captacao-orcamento-site-tobe.png, em alta resolução.'),
+  P('O diagrama completo do Processo 2 está na página seguinte, girado para ocupar a folha inteira, e no arquivo processo-2-captacao-orcamento-site-tobe.png, em alta resolução.'),
 ];
-const [p2w, p2h] = fit(IMG_P2, 975, 560);
+const IMG_P2_ROT = rotated(IMG_P2);
+const [p2w, p2h] = fit(IMG_P2_ROT, FIG_MAX_W, FIG_MAX_H);
 const s6fig = [
   H2('6.6 Diagrama do Processo 2'),
-  image(IMG_P2, p2w, p2h),
+  image(IMG_P2_ROT, p2w, p2h),
   caption('Figura 3 – Processo 2 (TO-BE): captação de pedido de orçamento pelo site'),
   source('Fonte: elaborado pelo autor (arquivo processo-2-captacao-orcamento-site-tobe.bpmn).'),
 ];
@@ -545,9 +562,9 @@ const doc = new Document({
   sections: [
     { properties: { ...portrait, titlePage: true }, headers: header(), footers: footer(), children: cover },
     { properties: portrait, headers: header(), footers: footer(), children: [...s1, ...s2, ...s3, ...s3b, ...s4, ...s5a] },
-    { properties: landscape, headers: header(), footers: footer(), children: s5fig },
+    { properties: portrait, headers: header(), footers: footer(), children: s5fig },
     { properties: portrait, headers: header(), footers: footer(), children: [...s5b, ...s6a] },
-    { properties: landscape, headers: header(), footers: footer(), children: s6fig },
+    { properties: portrait, headers: header(), footers: footer(), children: s6fig },
     { properties: portrait, headers: header(), footers: footer(), children: [...s6b, ...s7] },
   ],
 });
