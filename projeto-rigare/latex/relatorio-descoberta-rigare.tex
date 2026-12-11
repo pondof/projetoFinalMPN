@@ -1,0 +1,718 @@
+% Relatório do projeto final de DIM0520 – Modelagem de Processos de Negócio (UFRN).
+%
+% Compile com XeLaTeX ou com o tectonic. Dentro desta pasta:
+%   tectonic relatorio-descoberta-rigare.tex --outdir ..
+% O PDF sai em projeto-rigare/relatorio-descoberta-rigare.pdf.
+% No Overleaf, envie esta pasta inteira e escolha o compilador XeLaTeX.
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------------
+% Preencha antes de entregar
+\newcommand{\aluno}{[nome completo]}
+\newcommand{\matricula}{[número]}
+% ---------------------------------------------------------------------
+
+\usepackage[brazilian]{babel}
+\usepackage{fontspec}
+\setmainfont{texgyreheros}[
+  Extension = .otf,
+  UprightFont = *-regular,
+  BoldFont = *-bold,
+  ItalicFont = *-italic,
+  BoldItalicFont = *-bolditalic]
+\usepackage[top=3cm, bottom=2cm, left=3cm, right=2cm,
+  headheight=14pt, headsep=0.9cm, footskip=1.1cm]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{array, longtable}
+\usepackage{float}
+\usepackage{pdflscape}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{microtype}
+\usepackage[font=small, labelsep=endash, justification=centering, skip=5pt]{caption}
+\captionsetup[table]{position=top}
+\usepackage[hyphens]{url} % nomes de arquivo quebram só nos hífens
+\urlstyle{same}
+\usepackage[hidelinks, bookmarksopen, pdflang={pt-BR},
+  pdftitle={Descoberta e modelagem do processo de pedidos de orçamento da Rigare}]{hyperref}
+
+% ---------- cores (as mesmas da versão anterior em .docx)
+\definecolor{verdeescuro}{HTML}{1F3A2B}
+\definecolor{verde}{HTML}{2E5440}
+\definecolor{cinza}{HTML}{6B7A70}
+\definecolor{subtitulo}{HTML}{3D4A42}
+\definecolor{cabecalho}{HTML}{DDE8E0}
+\definecolor{borda}{HTML}{A6B4AA}
+
+% ---------- texto e títulos
+\setstretch{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\emergencystretch}{2em} % evita linhas além da margem em parágrafos com nomes de arquivo
+\setcounter{secnumdepth}{0} % a numeração das seções está no próprio título
+\titleformat{\section}{\fontsize{15}{18}\selectfont\bfseries\color{verdeescuro}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{18pt plus 4pt minus 2pt}{6pt}
+\titleformat{\subsection}{\fontsize{12.5}{15}\selectfont\bfseries\color{verde}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{12pt plus 3pt minus 2pt}{4pt}
+
+% ---------- cabeçalho e rodapé
+\newcommand{\cabecalho}{\fontsize{8}{10}\selectfont\color{cinza}DIM0520 · Descoberta e modelagem de processos: Rigare}
+\newcommand{\rodape}{\fontsize{9}{11}\selectfont\color{cinza}\thepage}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\cabecalho}
+\fancyfoot[C]{\rodape}
+\renewcommand{\headrulewidth}{0pt}
+
+% ---------- listas
+\setlist{topsep=2pt, itemsep=3pt, parsep=0pt}
+\setlist[itemize,1]{label=\textbullet, leftmargin=1cm}
+\setlist[enumerate,1]{label=\arabic*., leftmargin=1cm}
+\setlist[enumerate,2]{label=\alph*), leftmargin=0.8cm}
+
+% ---------- tabelas
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash\hspace{0pt}}p{#1}}
+\newlength{\larguratab}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{10pt}
+\setlength{\LTcapwidth}{\linewidth}
+% \Needspace* antes de um título seguido de tabela: se não houver espaço para o título,
+% a legenda e as primeiras linhas, os dois começam juntos na página seguinte.
+\usepackage{needspace}
+\renewcommand{\arraystretch}{1.2}
+\arrayrulecolor{borda}
+
+% ---------- figuras
+\newcommand{\fonte}[1]{\par{\centering\small\itshape #1\par}}
+
+% Página na horizontal com um diagrama BPMN em PDF vetorial.
+% #1 título da seção, #2 arquivo, #3 legenda, #4 fonte
+\newcommand{\diagrama}[4]{%
+  \clearpage
+  \newgeometry{top=1.5cm, bottom=1.5cm, left=1.5cm, right=1.5cm, nohead, nofoot}%
+  \begin{landscape}%
+    \thispagestyle{empty}%
+    {\raggedleft\cabecalho\par}%
+    \vspace{-8pt}%
+    \subsection{#1}%
+    \begin{center}%
+      \includegraphics[width=\linewidth, height=14cm, keepaspectratio]{#2}%
+      \captionof{figure}{#3}%
+      \fonte{#4}%
+    \end{center}%
+    \vfill
+    {\centering\rodape\par}%
+  \end{landscape}%
+  \restoregeometry
+}
+
+\begin{document}
+
+% ======================================================================
+% CAPA
+\begin{titlepage}
+\setcounter{page}{1}
+\centering
+{\fontsize{12}{15}\selectfont\bfseries UNIVERSIDADE FEDERAL DO RIO GRANDE DO NORTE\par}
+\vspace{4pt}
+{\fontsize{11}{14}\selectfont DIM0520 – Modelagem de Processos de Negócio\par}
+\vspace{4pt}
+{\fontsize{11}{14}\selectfont Prof. Eduardo Aranha\par}
+
+\vspace*{\stretch{1}}
+
+{\fontsize{18}{23}\selectfont\bfseries Descoberta e modelagem do processo de pedidos de orçamento da Rigare Soluções em Irrigação\par}
+\vspace{14pt}
+{\fontsize{12}{15}\selectfont\color{subtitulo} Relatório do projeto: métodos de descoberta (2ª unidade) e modelagem em BPMN (3ª unidade)\par}
+
+\vspace*{\stretch{1.1}}
+
+{\fontsize{11}{14}\selectfont Aluno: \aluno\par}
+\vspace{4pt}
+{\fontsize{11}{14}\selectfont Matrícula: \matricula\par}
+
+\vspace*{\stretch{0.9}}
+
+{\fontsize{11}{14}\selectfont Natal, dezembro de 2026\par}
+\end{titlepage}
+\setcounter{page}{2}
+
+% ======================================================================
+\section{1. Introdução}
+
+A Rigare Soluções em Irrigação é uma empresa de Natal/RN que projeta, vende, instala e mantém sistemas de irrigação. Segundo o site da empresa, ela oferece oito serviços (projetos de irrigação, venda de equipamentos, aluguel de máquinas, montagem, manutenção, consultoria agronômica, topografia e automação) para condomínios e áreas comerciais, produtores rurais, campos esportivos e paredes verdes.
+
+O autor prepara para a empresa um projeto de site novo com captação de pedidos de orçamento. Antes de propor mudanças, foi preciso entender como um pedido de orçamento chega à Rigare e o que acontece com ele até virar, ou não, um contrato. Este relatório documenta essa descoberta, feita com os métodos do capítulo 5, e os modelos BPMN resultantes.
+
+No ciclo de vida do BPM, o trabalho cobre a descoberta do processo, que produz o modelo AS-IS, e antecipa o redesenho, com um modelo TO-BE da entrada de pedidos pelo site. O TO-BE não é resultado da descoberta em si: ele vem dos documentos do projeto e mostra para onde a descoberta aponta.
+
+\begin{center}\begin{minipage}{\linewidth}\small\setstretch{1.05}
+\setlength{\larguratab}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
+\captionof{table}{Processos modelados}
+\begin{tabular}{|L{0.0600\larguratab}|L{0.3400\larguratab}|L{0.2200\larguratab}|L{0.3800\larguratab}|}
+\hline \rowcolor{cabecalho}\textbf{Nº} & \textbf{Processo} & \textbf{Situação} & \textbf{Arquivos} \\ \hline
+1 & Atendimento a pedido de orçamento & AS-IS (como acontece hoje) & \nolinkurl{processo-1-atendimento-orcamento-asis.bpmn} e .png \\ \hline
+2 & Captação de pedido de orçamento pelo site & TO-BE (proposto) & \nolinkurl{processo-2-captacao-orcamento-site-tobe.bpmn} e .png \\ \hline
+\end{tabular}
+\end{minipage}\end{center}
+
+\textbf{Por que este processo.} Entre os processos da Rigare, o atendimento a pedidos de orçamento foi escolhido por três motivos: é a porta de entrada da receita, é o ponto em que o site interfere no negócio e é o processo sobre o qual havia evidências disponíveis antes da entrevista. Execução de obras, compras e manutenção periódica ficaram fora do escopo.
+
+% ======================================================================
+\section{2. Configuração da descoberta}
+
+O capítulo 5 divide a descoberta em quatro tarefas: definir a configuração, reunir informações, conduzir a modelagem e garantir a qualidade do modelo. Esta seção trata da primeira. As seções 3 a 7 tratam das outras três.
+
+\begin{center}\begin{minipage}{\linewidth}\small\setstretch{1.05}
+\setlength{\larguratab}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\captionof{table}{Papéis na descoberta}
+\begin{tabular}{|L{0.2400\larguratab}|L{0.3600\larguratab}|L{0.4000\larguratab}|}
+\hline \rowcolor{cabecalho}\textbf{Papel} & \textbf{Quem} & \textbf{Participação} \\ \hline
+Analista de processos & O autor & Coleta das informações, análise e modelagem \\ \hline
+Dono do processo & Proprietário da Rigare & Valida os modelos e decide sobre as mudanças \\ \hline
+Especialistas no domínio & Proprietário e as pessoas que atendem os pedidos e elaboram os orçamentos & Fonte das respostas na entrevista. Nomes e papéis serão confirmados na pergunta 5 do roteiro \\ \hline
+\end{tabular}
+\end{minipage}\end{center}
+
+\textbf{Perspectiva.} Os modelos adotam a perspectiva da Rigare, que executa o processo, assim como o exemplo do capítulo adota a do vendedor. O cliente aparece como participante externo, em um pool fechado (caixa-preta), ligado à Rigare por fluxos de mensagem.
+
+\textbf{Relação com a empresa.} A Rigare é uma empresa familiar, e o proprietário é parente do autor. Isso facilita o acesso, mas aumenta o risco de respostas de cortesia. Por isso o roteiro de entrevista pede casos reais e números, e as frases do entrevistado são anotadas literalmente.
+
+\begin{center}\begin{minipage}{\linewidth}\small\setstretch{1.05}
+\setlength{\larguratab}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\captionof{table}{Desafios da descoberta previstos para a Rigare}
+\begin{tabular}{|L{0.2400\larguratab}|L{0.3800\larguratab}|L{0.3800\larguratab}|}
+\hline \rowcolor{cabecalho}\textbf{Desafio (cap. 5)} & \textbf{Como aparece na Rigare} & \textbf{Como foi tratado} \\ \hline
+Conhecimento fragmentado & Quem atende o telefone pode não saber como o orçamento é calculado, e quem calcula pode não saber como o pedido chegou & Duas raias separadas no modelo e entrevista com mais de uma pessoa, se houver \\ \hline
+Pensamento em nível de instância & “Cada obra é diferente”: um campo de futebol e um pivô central parecem não ter nada em comum & Perguntar pelo último pedido real e depois abstrair os passos comuns. O que varia entre os casos ficou em um gateway (visita técnica) \\ \hline
+Desconhecimento da notação & O proprietário não conhece BPMN & Validar o modelo lendo o fluxo em linguagem natural (seções 5.4 e 6.4), sem exigir a leitura do diagrama \\ \hline
+\end{tabular}
+\end{minipage}\end{center}
+
+% ======================================================================
+\section{3. Reunir informações: métodos de descoberta}
+
+\subsection{3.1 Escolha dos métodos}
+
+O capítulo apresenta três famílias de métodos: os baseados em evidências (análise de documentos, observação e descoberta automatizada), os baseados em entrevista e os baseados em workshop. A recomendação é escolher um ou mais, de acordo com o contexto e o orçamento. A Tabela 4 resume a decisão para a Rigare.
+
+\begingroup\small\setstretch{1.05}
+\setlength{\larguratab}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|L{0.2599\larguratab}|L{0.1800\larguratab}|L{0.5600\larguratab}|}
+\caption{Métodos de descoberta considerados}\\
+\hline \rowcolor{cabecalho}\textbf{Método} & \textbf{Situação} & \textbf{Justificativa} \\ \hline
+Análise de documentos & Usado & O site, as medições e os documentos do projeto estavam disponíveis sem depender do tempo do proprietário \\ \hline
+Observação com papel ativo (como cliente) & Usado & O analista pode percorrer o caminho do cliente no site sem interferir na rotina da empresa \\ \hline
+\endfirsthead
+\caption[]{Métodos de descoberta considerados (continuação)}\\
+\hline \rowcolor{cabecalho}\textbf{Método} & \textbf{Situação} & \textbf{Justificativa} \\ \hline
+\endhead
+Observação com papel passivo & Não usado & Exigiria acompanhar a equipe enquanto atende ligações, o que é intrusivo e depende de pedidos chegarem naquele momento. Fica como opção depois da entrevista \\ \hline
+Descoberta automatizada & Não aplicável & Não há sistema que registre os pedidos. Eles chegam por telefone, WhatsApp e e-mail, sem identificador do caso, nome da atividade e data e hora, que são os requisitos mínimos de um registro de eventos \\ \hline
+Entrevista & Preparada, ainda não realizada & O roteiro está pronto (seção 3.4), mas a reunião com o proprietário não aconteceu até a entrega deste relatório. O roteiro passa a ser o plano de validação das hipóteses \\ \hline
+Workshop & Não usado & A empresa é pequena e tem poucos especialistas. Uma reunião de validação com o proprietário e quem atende os pedidos produz o mesmo entendimento compartilhado, com menos custo \\ \hline
+\end{longtable}
+\endgroup
+
+A combinação escolhida tem um custo conhecido. No quadro de pontos fortes e fracos do capítulo, os métodos baseados em evidências têm objetividade alta, mas riqueza média e retorno lento. Eles mostram com segurança o que o cliente encontra, mas não o que acontece dentro da empresa. Por isso o modelo AS-IS separa o que foi observado do que é hipótese (seção 3.5), e a entrevista entra como o método de maior riqueza para fechar essa lacuna.
+
+\subsection{3.2 Análise de documentos}
+
+Os documentos foram reunidos em 4 e 5 de novembro de 2026. Como o capítulo alerta, nenhum deles foi escrito para descrever processos: o site é material comercial de 2016, e os documentos do projeto descrevem um cenário desejado (o “cenário ideal” citado no capítulo). Foi preciso abstrair o que interessa ao processo e anotar as limitações de cada fonte.
+
+\begingroup\small\setstretch{1.05}
+\setlength{\larguratab}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|L{0.0600\larguratab}|L{0.2400\larguratab}|L{0.4400\larguratab}|L{0.2601\larguratab}|}
+\caption{Documentos analisados}\\
+\hline \rowcolor{cabecalho}\textbf{Nº} & \textbf{Documento} & \textbf{O que forneceu ao modelo} & \textbf{Limitação} \\ \hline
+D1 & Site rigare.com.br: 12 páginas, entre elas início, serviços, públicos, portfólio, quem somos e contato (04/11/2026) & Os oito serviços e os públicos, que definem os tipos de pedido; os canais de contato; um engenheiro agrônomo apresentado como responsável técnico; projetos descritos pela área irrigada e pelos equipamentos, sinal de que o orçamento depende de levantamento da área & Conteúdo comercial sem atualização desde 2016; não descreve como o pedido é tratado \\ \hline
+D2 & Medições do site: PageSpeed Insights (05/11/2026) e estatísticas do Jetpack & O site não tem Google Analytics nem medição de cliques em telefone ou e-mail. Não há dados sobre quantos pedidos ele gera & Mede o site, não o atendimento \\ \hline
+\endfirsthead
+\caption[]{Documentos analisados (continuação)}\\
+\hline \rowcolor{cabecalho}\textbf{Nº} & \textbf{Documento} & \textbf{O que forneceu ao modelo} & \textbf{Limitação} \\ \hline
+\endhead
+D3 & Perfil da Empresa no Google (nota 4,7) & Segunda porta de entrada do cliente, com telefone e endereço & Não se sabe quem controla o perfil nem quantos contatos ele gera \\ \hline
+D4 & Plano de melhoria do site e proposta comercial (rascunho) & Requisitos do cenário desejado: formulário curto, registro com a página de origem, alerta à equipe, confirmação ao cliente, lembrete de pedido sem resposta e tratamento de falhas & Escritos pelo autor e ainda não aprovados pela Rigare \\ \hline
+D5 & Protótipo de telas (5 telas de celular) & Sequência do cliente no TO-BE: início, página de serviço, formulário com escolha da área, confirmação e aviso recebido pela equipe & Protótipo com dados fictícios \\ \hline
+D6 & Fluxo do n8n “Rigare – Alerta de novo lead”, exportado em JSON & Gatilho por webhook, verificação de nome e WhatsApp, alerta por e-mail e três respostas: sucesso, dados inválidos e falha no alerta. É a base dos eventos de erro do TO-BE & Versão de teste, ainda sem banco de dados nem lembrete \\ \hline
+D7 & Exemplos de automações (1 página) & Lembrete de resposta, que exige marcar o pedido como respondido; origem do pedido; resumo mensal; retorno de proposta & Lista de ideias para escolher com o cliente, não um escopo \\ \hline
+\end{longtable}
+\endgroup
+
+\textbf{Achados da análise de documentos:}\par\nopagebreak
+\begin{itemize}
+  \item O pedido pode chegar por cinco endereços diferentes: um telefone fixo, dois celulares e dois e-mails (a página inicial mostra atendimento@ e a de contato mostra contato@).
+  \item Nenhum documento registra pedidos. Sem registro, não há como saber quantos pedidos chegam, de onde vêm e quanto tempo esperam.
+  \item Os serviços se dividem entre os que exigem ir ao local (projeto, montagem, automação, topografia e manutenção) e os que podem ser orçados à distância, como a venda de equipamentos. Isso sugeriu o gateway de visita técnica.
+  \item A existência de um responsável técnico separa o papel de quem atende do papel de quem elabora o projeto.
+\end{itemize}
+
+\subsection{3.3 Observação no papel de cliente}
+
+Na observação com papel ativo, o analista desempenha um papel no processo. Em 4 de novembro de 2026, o autor fez o papel de alguém que procura irrigação em Natal e quer pedir um orçamento pelo celular. Fez três buscas no Google pelo celular, abriu o site, procurou como pedir orçamento e chegou à página de contato. Cada tela foi registrada em captura no formato de celular. A Tabela 6 mostra o que foi encontrado em cada passo.
+
+\begin{center}\begin{minipage}{\linewidth}\small\setstretch{1.05}
+\setlength{\larguratab}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\captionof{table}{O caminho do cliente até o pedido de orçamento}
+\begin{tabular}{|L{0.1800\larguratab}|L{0.4600\larguratab}|L{0.3599\larguratab}|}
+\hline \rowcolor{cabecalho}\textbf{Passo} & \textbf{O que o cliente encontra} & \textbf{Consequência para o processo} \\ \hline
+1. Busca no Google & O site aparece em primeiro lugar nas buscas pelo nome da empresa e por “soluções em irrigação natal rn”, e abaixo do primeiro lugar em “irrigação natal rn”, a busca mais genérica & Quem já conhece a empresa a encontra. Quem procura apenas o serviço tem menos chance de chegar a ela \\ \hline
+2. Primeira tela & A frase “O verde traz mais vida para o ambiente”, sem citar serviço, cidade ou botão de orçamento & O cliente precisa procurar sozinho o caminho até o contato \\ \hline
+3. Pedir orçamento & Não há formulário nem botão de WhatsApp em nenhuma das páginas & O pedido só sai do site por telefone ou e-mail \\ \hline
+4. Página de contato & Telefone fixo e dois celulares sem o nono dígito e sem link de ligação; um e-mail diferente do mostrado no início; nenhuma indicação de qual número tem WhatsApp & O cliente copia o número, acrescenta o dígito por conta própria e liga ou escreve \\ \hline
+5. Depois do contato & O site não registra nada & A Rigare não sabe quais pedidos vieram do site \\ \hline
+\end{tabular}
+\end{minipage}\end{center}
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=12.3cm]{figuras/pagina-contato.png}
+\caption{Página de contato do site atual, no formato de celular}
+\fonte{Fonte: captura feita pelo autor em 04/11/2026.}
+\end{figure}
+
+\textbf{Principal consequência para o modelo.} A observação definiu o limite inicial do processo AS-IS. O processo da Rigare só começa quando o contato chega a alguém da empresa. Uma ligação não atendida ou um número digitado errado nunca inicia o processo e não deixa registro. Como essa perda acontece antes do evento de início, ela aparece no modelo como anotação, e não como caminho do fluxo.
+
+\textbf{Limitações.} O capítulo aponta a limitação do papel ativo: falta visão geral. O analista viu o lado do cliente até o momento do contato, em um único caso, e não viu o que acontece dentro da Rigare depois disso. Essa parte do modelo continua sendo hipótese até a entrevista.
+
+\subsection{3.4 Entrevista: roteiro preparado}
+
+O roteiro tem 33 perguntas em seis blocos, para 75 minutos: negócio e clientes; como os orçamentos acontecem hoje; resultado esperado; restrições, decisão e operação; trabalho repetitivo; e uma parte final em que o autor mostra o diagnóstico e o protótipo, deixada para o fim para não induzir as respostas. Ele segue as orientações do capítulo para entrevistas:
+\begin{itemize}
+  \item \textbf{Parte do evento de início.} A pergunta central é: “Pense no último pedido de orçamento. Como ele chegou? O que aconteceu, passo a passo, até a resposta?”. Partir de um caso real e só depois abstrair também enfrenta o pensamento em nível de instância.
+  \item \textbf{Combina perguntas estruturadas e abertas.} As estruturadas confirmam ou derrubam as hipóteses H1 a H9 (seção 3.5). As abertas, como “Quando um cliente escolhe outra empresa, quem é e por quê?”, deixam espaço para o que o analista não previu.
+  \item \textbf{Procura exceções.} O capítulo avisa que comportamentos excepcionais tendem a ser esquecidos e recomenda perguntas dirigidas a eles, como “Já perderam um orçamento por demora ou porque o cliente não conseguiu falar com vocês?” e “Qual foi a última vez que essa tarefa atrasou ou se perdeu?”.
+  \item \textbf{Prevê iteração.} A conversa é gravada com autorização, e no mesmo dia o entrevistado recebe um resumo para confirmar ou corrigir. O modelo revisado volta ao proprietário antes de ser considerado válido.
+\end{itemize}
+
+Para fechar as lacunas do modelo, quatro perguntas foram acrescentadas ao roteiro (A1 a A4). Até a data deste relatório, a entrevista não foi realizada. O Apêndice A relaciona as perguntas a cada hipótese.
+
+\subsection{3.5 Hipóteses levantadas}
+
+O capítulo descreve o bom analista como quem formula e testa hipóteses sobre a estrutura do processo. Cada passo interno do modelo AS-IS que não pôde ser observado foi registrado como hipótese, com a evidência que a sustenta e as perguntas que vão testá-la.
+
+\begingroup\small\setstretch{1.05}
+\setlength{\larguratab}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
+\begin{longtable}{|L{0.0600\larguratab}|L{0.3000\larguratab}|L{0.2599\larguratab}|L{0.1201\larguratab}|L{0.2601\larguratab}|}
+\caption{Hipóteses do modelo AS-IS}\\
+\hline \rowcolor{cabecalho}\textbf{ID} & \textbf{Hipótese} & \textbf{Evidência} & \textbf{Perguntas} & \textbf{Onde aparece no Processo 1} \\ \hline
+H1 & O pedido chega por telefone fixo, celular (inclusive WhatsApp) ou e-mail & Canais listados no site (D1 e observação) & 7, 25 & Evento de início de mensagem \\ \hline
+H2 & O pedido é anotado de modo informal (papel, agenda ou conversa no WhatsApp), sem registrar de onde veio & Nenhum formulário ou sistema; site sem medição (D2) & 7, 10, 17, 31 & Tarefa “Anotar dados do pedido” e objeto “Anotação do pedido” \\ \hline
+\endfirsthead
+\caption[]{Hipóteses do modelo AS-IS (continuação)}\\
+\hline \rowcolor{cabecalho}\textbf{ID} & \textbf{Hipótese} & \textbf{Evidência} & \textbf{Perguntas} & \textbf{Onde aparece no Processo 1} \\ \hline
+\endhead
+H3 & Quem recebe o pedido não é quem elabora o orçamento & Responsável técnico apresentado no site; vários telefones (D1) & 5 & Raias Atendimento e Equipe técnica \\ \hline
+H4 & Serviços no local exigem visita e levantamento antes do orçamento; a venda de equipamentos pode dispensá-los & Tipos de serviço e projetos descritos pela área (D1) & 7, A1 & Gateway “Visita técnica necessária?” \\ \hline
+H5 & Não há prazo de validade da proposta nem lembrete para cobrar a resposta & Nenhum registro de pedidos; retorno de proposta listado como melhoria (D7) & 12, 30, 32, A2 & Gateway baseado em eventos e evento de tempo \\ \hline
+H6 & O cliente aceita, recusa ou pede ajuste da proposta & Prática comum em orçamentos de obra, a confirmar & 7, 9, A3 & Gateway “Resposta do cliente?” e ciclo de ajuste \\ \hline
+H7 & O cliente pode desistir enquanto a proposta é preparada & Concorrência na busca (Tabela 6, passo 1) & 6, 12 & Evento de fronteira de mensagem \\ \hline
+H8 & A contratação é formalizada antes da execução & Sem evidência direta & 7, A4 & Tarefa “Formalizar contratação” \\ \hline
+H9 & O volume de pedidos e a taxa de conversão são desconhecidos & Nenhum registro & 8, 9, 10 & Não altera o fluxo; é necessária para a análise quantitativa \\ \hline
+\end{longtable}
+\endgroup
+
+% ======================================================================
+\section{4. Conduzir a modelagem}
+
+A modelagem seguiu os cinco passos do capítulo: (1) identificar os limites do processo; (2) identificar atividades e eventos; (3) identificar os recursos e as transferências entre eles; (4) identificar o fluxo de controle; e (5) identificar elementos adicionais, como objetos de dados, tipos de evento e tratamento de exceções. As seções 5 e 6 apresentam cada processo nessa ordem.
+
+\textbf{Ferramenta.} Os modelos estão em BPMN 2.0 e foram gerados e conferidos com o bpmn-js, o mesmo motor do bpmn.io e do Camunda Modeler. Os arquivos .bpmn abrem em qualquer um dos dois com o desenho do diagrama.
+
+\textbf{Convenções de nomes.} Atividades com verbo no infinitivo e substantivo, como “Anotar dados do pedido”; eventos com substantivo e particípio, como “Pedido de orçamento recebido”; gateways com uma pergunta, e os fluxos de saída com a resposta.
+
+\textbf{Nível de detalhe.} O capítulo lembra que o nível de detalhe depende da finalidade. Aqui a finalidade é entender o processo o suficiente para analisá-lo. Por isso tarefas como “Elaborar projeto e orçamento” não foram decompostas: o cálculo técnico não muda o caminho do pedido.
+
+% ======================================================================
+\section{5. Processo 1 (AS-IS): atendimento a pedido de orçamento}
+
+\Needspace*{13\baselineskip}
+\subsection{5.1 Limites do processo}
+
+\begingroup\small\setstretch{1.05}
+\setlength{\larguratab}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
+\begin{longtable}{|L{0.2500\larguratab}|L{0.7500\larguratab}|}
+\caption{Limites do Processo 1}\\
+\hline \rowcolor{cabecalho}\textbf{Aspecto} & \textbf{Definição} \\ \hline
+Gatilho & Pedido de orçamento recebido por telefone, WhatsApp ou e-mail \\ \hline
+Resultado positivo & Serviço contratado \\ \hline
+\endfirsthead
+\caption[]{Limites do Processo 1 (continuação)}\\
+\hline \rowcolor{cabecalho}\textbf{Aspecto} & \textbf{Definição} \\ \hline
+\endhead
+Resultados negativos & Proposta recusada; pedido perdido sem resposta (prazo vencido); pedido perdido por desistência do cliente \\ \hline
+Perspectiva & Rigare (fornecedor) \\ \hline
+Entradas & Pedido do cliente, falado ou escrito \\ \hline
+Saídas & Proposta e contrato \\ \hline
+Fora do escopo & Execução do serviço, compra de materiais e pós-venda. Contatos que não chegam à empresa (seção 3.3) \\ \hline
+\end{longtable}
+\endgroup
+
+\Needspace*{17\baselineskip}
+\subsection{5.2 Atividades e eventos}
+
+\begingroup\small\setstretch{1.05}
+\setlength{\larguratab}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|L{0.2700\larguratab}|L{0.2400\larguratab}|L{0.1500\larguratab}|L{0.3400\larguratab}|}
+\caption{Elementos do Processo 1}\\
+\hline \rowcolor{cabecalho}\textbf{Elemento} & \textbf{Tipo BPMN} & \textbf{Raia} & \textbf{O que representa} \\ \hline
+Pedido de orçamento recebido & Evento de início de mensagem & Atendimento & Ligação, conversa de WhatsApp ou e-mail do cliente (H1) \\ \hline
+Anotar dados do pedido & Tarefa & Atendimento & Registra cliente, contato, serviço desejado, local e tamanho da área. Gera a “Anotação do pedido” (H2) \\ \hline
+\endfirsthead
+\caption[]{Elementos do Processo 1 (continuação)}\\
+\hline \rowcolor{cabecalho}\textbf{Elemento} & \textbf{Tipo BPMN} & \textbf{Raia} & \textbf{O que representa} \\ \hline
+\endhead
+Preparar proposta técnica & Subprocesso expandido & Equipe técnica & Agrupa a preparação técnica, do início ao orçamento pronto \\ \hline
+Pedido encaminhado & Evento de início do subprocesso & Equipe técnica & Início da preparação \\ \hline
+Analisar necessidade do cliente & Tarefa & Equipe técnica & Identifica o serviço, o tipo de área e as informações que faltam \\ \hline
+Visita técnica necessária? & Gateway exclusivo & Equipe técnica & Decide se é preciso ir ao local (H4) \\ \hline
+Agendar visita técnica & Tarefa & Equipe técnica & Combina a data com o cliente \\ \hline
+Realizar levantamento da área & Tarefa & Equipe técnica & Visita, medições e topografia quando necessário \\ \hline
+Elaborar projeto e orçamento & Tarefa & Equipe técnica & Dimensiona o sistema, lista os materiais e calcula o preço \\ \hline
+Proposta técnica pronta & Evento de fim do subprocesso & Equipe técnica & Fim normal da preparação \\ \hline
+Desistência do cliente recebida & Evento de fronteira de mensagem, interruptivo & Equipe técnica & O cliente avisa que desistiu durante a preparação (H7) \\ \hline
+Pedido perdido por desistência & Evento de fim & Equipe técnica & Resultado negativo \\ \hline
+Enviar proposta ao cliente & Tarefa de envio & Atendimento & Envia a proposta (objeto de dados “Proposta”) \\ \hline
+(sem rótulo) & Gateway baseado em eventos & Atendimento & Espera o primeiro de dois eventos: a resposta ou o prazo \\ \hline
+Resposta do cliente recebida & Evento intermediário de mensagem (captura) & Atendimento & O cliente responde à proposta \\ \hline
+Prazo da proposta vencido & Evento intermediário de tempo & Atendimento & Fim do prazo sem resposta; valor a definir (H5) \\ \hline
+Pedido perdido sem resposta & Evento de fim & Atendimento & Resultado negativo \\ \hline
+Resposta do cliente? & Gateway exclusivo & Atendimento & Aceita, pede ajuste ou recusa (H6) \\ \hline
+Ajustar proposta & Tarefa & Equipe técnica & Revisa escopo ou preço e devolve a proposta para novo envio \\ \hline
+Formalizar contratação & Tarefa & Atendimento & Envia o contrato ao cliente (H8) \\ \hline
+Serviço contratado & Evento de fim & Atendimento & Resultado positivo \\ \hline
+Proposta recusada & Evento de fim & Atendimento & Resultado negativo \\ \hline
+\end{longtable}
+\endgroup
+
+Além desses elementos, há dois gateways exclusivos de junção, sem rótulo: um reúne os caminhos com e sem visita técnica, e o outro é o ponto de entrada do ciclo de ajuste, antes de “Enviar proposta ao cliente”.
+
+\subsection{5.3 Recursos e transferências}
+
+Há dois participantes: o Cliente, em pool fechado, e a Rigare, com duas raias. As raias representam papéis, não pessoas. Numa empresa pequena, a mesma pessoa pode ocupar as duas, o que a hipótese H3 vai esclarecer.
+\begin{itemize}
+  \item \textbf{Atendimento:} recebe o contato, anota o pedido, envia a proposta, acompanha a resposta e formaliza a contratação.
+  \item \textbf{Equipe técnica:} analisa a necessidade, faz a visita quando preciso, elabora o projeto e o orçamento e ajusta a proposta.
+\end{itemize}
+
+Transferências entre as raias:\par\nopagebreak
+\begin{itemize}
+  \item Do Atendimento para a Equipe técnica: o pedido anotado segue para o subprocesso “Preparar proposta técnica”.
+  \item Da Equipe técnica para o Atendimento: a proposta técnica pronta volta para ser enviada ao cliente.
+  \item Ida e volta no ajuste: quando o cliente pede ajuste, a proposta vai para a Equipe técnica e retorna ao Atendimento para novo envio.
+\end{itemize}
+
+Fluxos de mensagem com o cliente: pedido de orçamento, data da visita, desistência, proposta, resposta à proposta e contrato.
+
+\subsection{5.4 Fluxo do processo}
+\begin{enumerate}
+  \item O processo começa quando a Rigare recebe um pedido de orçamento por telefone, WhatsApp ou e-mail.
+  \item O Atendimento anota os dados do pedido: quem é o cliente, como contatá-lo, que serviço deseja, onde fica a área e qual o tamanho aproximado. O resultado é a anotação do pedido.
+  \item O pedido passa à Equipe técnica, que executa o subprocesso “Preparar proposta técnica”:
+  \begin{enumerate}
+    \item analisa a necessidade do cliente;
+    \item decide se é preciso ir ao local. Se sim, agenda a visita com o cliente e realiza o levantamento da área, com topografia quando necessário. Se não, segue direto;
+    \item elabora o projeto e o orçamento, e o subprocesso termina com a proposta técnica pronta.
+  \end{enumerate}
+  \item Se o cliente avisar que desistiu enquanto o subprocesso está em andamento, a preparação é interrompida pelo evento de fronteira “Desistência do cliente recebida”, e o processo termina em “Pedido perdido por desistência”.
+  \item Com a proposta pronta, o Atendimento a envia ao cliente.
+  \item A Rigare espera o que acontecer primeiro: a resposta do cliente ou o fim do prazo da proposta. Se o prazo vencer sem resposta, o processo termina em “Pedido perdido sem resposta”.
+  \item Se a resposta chegar, há três caminhos: recusa, pedido de ajuste ou aceite.
+  \item Na recusa, o processo termina em “Proposta recusada”.
+  \item No pedido de ajuste, a Equipe técnica ajusta a proposta, e o fluxo volta ao passo 5 para um novo envio. O ciclo se repete até o cliente aceitar, recusar ou deixar o prazo vencer.
+  \item No aceite, o Atendimento formaliza a contratação e envia o contrato ao cliente. O processo termina em “Serviço contratado”.
+\end{enumerate}
+
+\Needspace*{15\baselineskip}
+\subsection{5.5 Elementos adicionais e justificativa das escolhas}
+
+\begingroup\small\setstretch{1.05}
+\setlength{\larguratab}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|L{0.2599\larguratab}|L{0.2599\larguratab}|L{0.4801\larguratab}|}
+\caption{Escolhas de modelagem no Processo 1}\\
+\hline \rowcolor{cabecalho}\textbf{Elemento} & \textbf{Onde} & \textbf{Por que foi usado} \\ \hline
+Evento de início de mensagem & “Pedido de orçamento recebido” & O processo é disparado por uma mensagem que vem de fora, do cliente \\ \hline
+Subprocesso expandido & “Preparar proposta técnica” & Agrupa a preparação técnica (decomposição do processo) e delimita o trecho em que a desistência interrompe o trabalho \\ \hline
+\endfirsthead
+\caption[]{Escolhas de modelagem no Processo 1 (continuação)}\\
+\hline \rowcolor{cabecalho}\textbf{Elemento} & \textbf{Onde} & \textbf{Por que foi usado} \\ \hline
+\endhead
+Evento de fronteira de mensagem, interruptivo & “Desistência do cliente recebida” & Exceção externa: algo fora do processo exige interromper a atividade em curso. A desistência cancela todo o subprocesso, inclusive uma visita já agendada \\ \hline
+Gateway baseado em eventos & Depois de “Enviar proposta ao cliente” & A Rigare não escolhe o caminho: ele depende de qual evento ocorre primeiro, a mensagem do cliente ou o prazo. Um gateway exclusivo comum não representaria essa corrida \\ \hline
+Evento intermediário de tempo & “Prazo da proposta vencido” & Limita a espera. Sem ele, um pedido sem resposta ficaria aberto para sempre. O valor do prazo depende da entrevista (H5) \\ \hline
+Ciclo com gateway de junção & Antes de “Enviar proposta ao cliente” & Representa o retrabalho do ajuste. A junção é o ponto de entrada do ciclo, e o gateway “Resposta do cliente?” é o ponto de saída, depois da atividade de decisão (a resposta do cliente) \\ \hline
+Objetos de dados & “Anotação do pedido” e “Proposta” & Mostram o que é produzido e consumido. A anotação informal é justamente um dos pontos fracos (H2) \\ \hline
+Quatro eventos de fim & Contratado, recusada, sem resposta, desistência & Cada resultado é diferente e interessa à análise. Como não há ramos paralelos, o evento de fim terminal não é necessário \\ \hline
+Anotações de texto & H2, H5, H7 e canais observados & Deixam visível no próprio diagrama o que é hipótese e o que foi observado \\ \hline
+\end{longtable}
+\endgroup
+
+O diagrama completo do Processo 1 está na página seguinte e no arquivo \nolinkurl{processo-1-atendimento-orcamento-asis.png}, em alta resolução.
+
+% ======================================================================
+\diagrama{5.6 Diagrama do Processo 1}{figuras/processo-1-atendimento-orcamento-asis.pdf}{Processo 1 (AS-IS): atendimento a pedido de orçamento}{Fonte: elaborado pelo autor (arquivo \nolinkurl{processo-1-atendimento-orcamento-asis.bpmn}).}
+
+\subsection{5.7 Pontos fracos para a análise}
+
+A descoberta já indica onde o processo atual perde pedidos ou informação. Estes pontos alimentam a etapa de análise e justificam o redesenho da seção 6.
+\begin{itemize}
+  \item Pedidos se perdem antes de existir: a tentativa de contato que falha não inicia o processo (seção 3.3).
+  \item Sem o registro da origem (H2), não é possível medir quantos pedidos vêm do site, do Perfil no Google ou de indicação.
+  \item A espera pela resposta não tem lembrete (H5): o pedido pode morrer no prazo sem que ninguém perceba.
+  \item Dois e-mails públicos dividem os pedidos escritos entre duas caixas.
+  \item Não há dados de tempo nem de volume (H9), o que por enquanto impede a análise quantitativa do capítulo 7.
+\end{itemize}
+
+% ======================================================================
+\section{6. Processo 2 (TO-BE): captação de pedido de orçamento pelo site}
+
+O Processo 2 descreve a entrada de pedidos com o site novo. Ele substitui o trecho inicial do Processo 1, do contato até o pedido chegar à equipe, e devolve o pedido ao Processo 1 no subprocesso “Preparar proposta técnica”. Foi construído a partir dos documentos D4 a D7. WhatsApp e telefone continuam disponíveis em todas as páginas, agora clicáveis, e esses contatos seguem o Processo 1.
+
+\Needspace*{12\baselineskip}
+\subsection{6.1 Limites do processo}
+
+\begingroup\small\setstretch{1.05}
+\setlength{\larguratab}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
+\begin{longtable}{|L{0.2500\larguratab}|L{0.7500\larguratab}|}
+\caption{Limites do Processo 2}\\
+\hline \rowcolor{cabecalho}\textbf{Aspecto} & \textbf{Definição} \\ \hline
+Gatilho & Formulário de orçamento enviado pelo site \\ \hline
+Resultado positivo & Pedido respondido e encaminhado para orçamento, que segue no Processo 1 \\ \hline
+\endfirsthead
+\caption[]{Limites do Processo 2 (continuação)}\\
+\hline \rowcolor{cabecalho}\textbf{Aspecto} & \textbf{Definição} \\ \hline
+\endhead
+Resultados negativos & Correção solicitada ao cliente (dados inválidos); cliente direcionado ao WhatsApp (API sem resposta); pedido descartado com motivo (fora do escopo) \\ \hline
+Perspectiva & Rigare, incluindo os sistemas que ela contrata: site, API de pedidos e n8n \\ \hline
+Entradas & Nome, WhatsApp, e-mail opcional, tipo de área, tamanho aproximado, cidade, mensagem e consentimento, além da página e da campanha de origem \\ \hline
+Saídas & Pedido gravado no banco; alerta ao responsável; confirmação ao cliente; contato da equipe \\ \hline
+Fora do escopo & Contatos diretos por WhatsApp e telefone, que seguem o Processo 1, e o resumo mensal de pedidos \\ \hline
+\end{longtable}
+\endgroup
+
+\Needspace*{13\baselineskip}
+\subsection{6.2 Atividades e eventos}
+
+\begingroup\small\setstretch{1.05}
+\setlength{\larguratab}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|L{0.2700\larguratab}|L{0.2400\larguratab}|L{0.1400\larguratab}|L{0.3500\larguratab}|}
+\caption{Elementos do Processo 2}\\
+\hline \rowcolor{cabecalho}\textbf{Elemento} & \textbf{Tipo BPMN} & \textbf{Raia} & \textbf{O que representa} \\ \hline
+Pedido enviado pelo formulário & Evento de início de mensagem & Site e API & O cliente envia o formulário \\ \hline
+Registrar pedido na API & Subprocesso expandido & Site e API & Valida e grava o pedido \\ \hline
+\endfirsthead
+\caption[]{Elementos do Processo 2 (continuação)}\\
+\hline \rowcolor{cabecalho}\textbf{Elemento} & \textbf{Tipo BPMN} & \textbf{Raia} & \textbf{O que representa} \\ \hline
+\endhead
+Validar dados no servidor & Tarefa de serviço & Site e API & Confere campos obrigatórios, formato e proteção contra spam \\ \hline
+Dados válidos? & Gateway exclusivo & Site e API & Decide entre gravar o pedido e lançar o erro \\ \hline
+Salvar pedido com origem & Tarefa de serviço & Site e API & Grava o pedido com a página e a campanha de origem no banco de pedidos \\ \hline
+Dados inválidos (dentro do subprocesso) & Evento de fim de erro & Site e API & Lança o erro que a fronteira do subprocesso captura \\ \hline
+Dados inválidos (na fronteira) & Evento de fronteira de erro & Site e API & Captura o erro e desvia o fluxo \\ \hline
+Mostrar erros no formulário & Tarefa & Site e API & Indica os campos a corrigir, sem apagar o que foi digitado \\ \hline
+Correção solicitada ao cliente & Evento de fim de mensagem & Site e API & Resultado negativo; um novo envio abre nova instância \\ \hline
+Tempo de resposta esgotado & Evento de fronteira de tempo, interruptivo & Site e API & A API não respondeu no tempo limite \\ \hline
+Oferecer WhatsApp com mensagem preenchida & Tarefa & Site e API & Mantém os dados e abre o WhatsApp com a mensagem pronta \\ \hline
+Cliente direcionado ao WhatsApp & Evento de fim de mensagem & Site e API & O pedido passa a seguir o Processo 1 \\ \hline
+Confirmação exibida ao cliente & Evento intermediário de mensagem (lançamento) & Site e API & Confirmação na tela, depois de o pedido ser gravado \\ \hline
+Enviar alerta ao responsável & Tarefa de envio & Automação & Alerta com nome, contato, área e cidade, por e-mail (e por WhatsApp, se a API oficial for aprovada) \\ \hline
+Falha no envio do alerta & Evento de fronteira de erro & Automação & O envio do alerta falhou \\ \hline
+Avisar suporte técnico & Tarefa de envio & Automação & Avisa quem mantém o sistema \\ \hline
+E-mail informado? & Gateway exclusivo & Automação & O e-mail do cliente é opcional \\ \hline
+Enviar confirmação por e-mail & Tarefa de envio & Automação & Cópia do pedido para o cliente \\ \hline
+Responder ao cliente & Tarefa de usuário & Atendimento & Contato por WhatsApp ou telefone; termina quando o responsável marca o pedido como respondido \\ \hline
+Prazo de resposta vencido & Evento de fronteira de tempo, não interruptivo & Atendimento & Dispara a cada prazo vencido enquanto a tarefa está aberta \\ \hline
+Enviar lembrete ao responsável & Tarefa de envio & Automação & Lembra o responsável do pedido sem resposta \\ \hline
+Lembrete enviado & Evento de fim & Automação & Fim do ramo do lembrete; a tarefa continua aberta \\ \hline
+Pedido dentro do escopo da Rigare? & Gateway exclusivo & Atendimento & Separa pedidos atendíveis dos que não são \\ \hline
+Registrar motivo do descarte & Tarefa & Atendimento & Guarda o motivo no banco, para a análise \\ \hline
+Pedido encaminhado para orçamento & Evento de fim & Atendimento & Resultado positivo; continua no Processo 1 \\ \hline
+Pedido descartado & Evento de fim & Atendimento & Resultado negativo \\ \hline
+\end{longtable}
+\endgroup
+
+Também há dois gateways exclusivos de junção, sem rótulo: um reúne o caminho normal e o caminho de falha do alerta, e o outro reúne os casos com e sem e-mail. O subprocesso tem ainda os eventos “Dados recebidos” (início) e “Pedido registrado” (fim).
+
+\subsection{6.3 Recursos e transferências}
+
+Há três participantes. O Cliente e o Suporte técnico aparecem em pools fechados. O suporte é quem mantém o sistema, contratado à parte, e por isso é outra organização. A Rigare tem três raias:
+\begin{itemize}
+  \item \textbf{Site e API de pedidos:} recebe o formulário, valida, grava e responde ao cliente na tela.
+  \item \textbf{Automação (n8n):} envia o alerta, a confirmação por e-mail, o lembrete e o aviso de falha.
+  \item \textbf{Atendimento:} responde ao cliente, marca o pedido como respondido e decide o encaminhamento.
+\end{itemize}
+
+Transferências:\par\nopagebreak
+\begin{itemize}
+  \item Da API para o n8n: depois de gravar o pedido, a API aciona o fluxo de alerta.
+  \item Do n8n para o Atendimento: o alerta leva os dados do pedido ao responsável. Como os dois estão no mesmo pool, essa transferência é um fluxo de sequência entre raias, e não um fluxo de mensagem.
+  \item Do n8n para o Suporte técnico: o aviso de falha é um fluxo de mensagem, porque o suporte é outro participante.
+  \item Do Atendimento para o banco de pedidos: a marcação de “respondido” e o motivo de descarte ficam registrados.
+\end{itemize}
+
+\subsection{6.4 Fluxo do processo}
+\begin{enumerate}
+  \item O cliente envia o formulário e o processo começa.
+  \item A API executa o subprocesso “Registrar pedido na API”: valida os dados no servidor e, se estiverem corretos, grava o pedido com a página e a campanha de origem.
+  \item Se os dados forem inválidos, o subprocesso lança o erro “Dados inválidos”. O evento de fronteira captura o erro, o site mostra os campos a corrigir e o processo termina. Quando o cliente corrige e envia de novo, começa uma nova instância.
+  \item Se a API não responder dentro do tempo limite, o evento de fronteira de tempo interrompe o registro. O site mantém os dados digitados e oferece o WhatsApp com a mensagem já preenchida. A partir daí, o pedido segue o Processo 1.
+  \item Com o pedido gravado, o site mostra a confirmação ao cliente.
+  \item O n8n envia o alerta ao responsável. Se o envio falhar, o evento de fronteira de erro desvia para “Avisar suporte técnico”. O pedido já está gravado, então nada se perde, e o lembrete do passo 9 continua valendo.
+  \item Se o cliente informou e-mail, o n8n envia a confirmação por e-mail. Se não informou, o fluxo segue direto.
+  \item O responsável entra em contato com o cliente por WhatsApp ou telefone e marca o pedido como respondido, o que conclui a tarefa “Responder ao cliente”.
+  \item Enquanto a tarefa não é concluída, o evento de tempo não interruptivo dispara a cada prazo vencido, e o n8n envia um lembrete ao responsável. O lembrete não cancela a tarefa.
+  \item Depois do contato, o responsável decide se o pedido está no escopo da Rigare. Se está, o processo termina em “Pedido encaminhado para orçamento”, e o Processo 1 continua a partir de “Preparar proposta técnica”. Se não está, o motivo é registrado e o pedido é descartado.
+\end{enumerate}
+
+\Needspace*{16\baselineskip}
+\subsection{6.5 Elementos adicionais e justificativa das escolhas}
+
+\begingroup\small\setstretch{1.05}
+\setlength{\larguratab}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|L{0.2800\larguratab}|L{0.2599\larguratab}|L{0.4600\larguratab}|}
+\caption{Escolhas de modelagem no Processo 2}\\
+\hline \rowcolor{cabecalho}\textbf{Elemento} & \textbf{Onde} & \textbf{Por que foi usado} \\ \hline
+Evento de fim de erro e evento de fronteira de erro com o mesmo rótulo & “Dados inválidos”, no subprocesso de registro & Exceção interna: algo dá errado dentro da atividade. O lançamento e a captura têm o mesmo nome, como pede a regra do capítulo \\ \hline
+Evento de fronteira de tempo, interruptivo & “Tempo de resposta esgotado” & Exceção de tempo limite: a atividade demora demais e precisa ser interrompida \\ \hline
+\endfirsthead
+\caption[]{Escolhas de modelagem no Processo 2 (continuação)}\\
+\hline \rowcolor{cabecalho}\textbf{Elemento} & \textbf{Onde} & \textbf{Por que foi usado} \\ \hline
+\endhead
+Evento de fronteira de erro em tarefa & “Falha no envio do alerta” & Falha técnica dentro da tarefa. Corresponde à resposta de falha (código 502) do fluxo do n8n (D6) \\ \hline
+Evento de fronteira de tempo, não interruptivo & “Prazo de resposta vencido” & O lembrete corre em paralelo à tarefa, sem cancelá-la, e se repete enquanto o pedido estiver sem resposta \\ \hline
+Evento intermediário de lançamento de mensagem & “Confirmação exibida ao cliente” & A atividade só envia uma mensagem e não faz mais nada, caso em que o capítulo recomenda evento em vez de tarefa \\ \hline
+Tarefas de envio & Alerta, confirmação por e-mail, lembrete e aviso ao suporte & Montam a mensagem com os dados do pedido antes de enviá-la, o que é mais do que um simples envio \\ \hline
+Tarefas de serviço e de usuário & Validação e gravação (serviço); resposta ao cliente (usuário) & Distinguem o que é automático do que depende de uma pessoa \\ \hline
+Depósito de dados & “Banco de pedidos”, em duas referências & O mesmo banco é usado pela API e pelo Atendimento. A segunda referência evita linhas cruzando o diagrama \\ \hline
+Pool do Suporte técnico & Parte inferior do diagrama & O suporte é outra organização, então recebe um fluxo de mensagem \\ \hline
+\end{longtable}
+\endgroup
+
+O diagrama completo do Processo 2 está na página seguinte e no arquivo \nolinkurl{processo-2-captacao-orcamento-site-tobe.png}, em alta resolução.
+
+% ======================================================================
+\diagrama{6.6 Diagrama do Processo 2}{figuras/processo-2-captacao-orcamento-site-tobe.pdf}{Processo 2 (TO-BE): captação de pedido de orçamento pelo site}{Fonte: elaborado pelo autor (arquivo \nolinkurl{processo-2-captacao-orcamento-site-tobe.bpmn}).}
+
+\Needspace*{14\baselineskip}
+\subsection{6.7 O que muda em relação ao AS-IS}
+
+\begingroup\small\setstretch{1.05}
+\setlength{\larguratab}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|L{0.2000\larguratab}|L{0.3800\larguratab}|L{0.4200\larguratab}|}
+\caption{Comparação entre o Processo 1 e o Processo 2}\\
+\hline \rowcolor{cabecalho}\textbf{Aspecto} & \textbf{AS-IS (Processo 1)} & \textbf{TO-BE (Processo 2)} \\ \hline
+Entrada do pedido & Telefone, WhatsApp ou e-mail, copiados do site pelo cliente & Formulário no site, além de WhatsApp e telefone clicáveis \\ \hline
+Registro & Anotação informal, sem origem (H2) & Gravado no banco com a página e a campanha de origem \\ \hline
+\endfirsthead
+\caption[]{Comparação entre o Processo 1 e o Processo 2 (continuação)}\\
+\hline \rowcolor{cabecalho}\textbf{Aspecto} & \textbf{AS-IS (Processo 1)} & \textbf{TO-BE (Processo 2)} \\ \hline
+\endhead
+Aviso à equipe & Depende de quem atende & Alerta automático por e-mail, e por WhatsApp se aprovado \\ \hline
+Confirmação ao cliente & Nenhuma & Na tela e por e-mail, se informado \\ \hline
+Pedido sem resposta & Ninguém percebe & Lembrete repetido até o pedido ser marcado como respondido \\ \hline
+Falhas & Uma ligação não atendida não deixa rastro & Dados inválidos, API fora do ar e falha no alerta têm tratamento próprio \\ \hline
+Medição & Impossível saber quantos pedidos vieram do site & O registro de eventos permite contar pedidos por origem e medir o tempo de resposta \\ \hline
+\end{longtable}
+\endgroup
+
+O TO-BE ainda não trata o retorno de proposta sem resposta (H5), que continua no Processo 1. Ele aparece na lista de automações (D7) como melhoria possível, a decidir depois da entrevista.
+
+\subsection{6.8 Registro de eventos para monitoramento}
+
+A seção 3.1 mostrou que a descoberta automatizada não é possível hoje por falta de registro de eventos. O TO-BE resolve isso: cada pedido gera os dados mínimos que o capítulo exige (identificador do caso, nome da atividade e data e hora), além do recurso e de atributos do caso. Com eles, será possível minerar o processo real e acompanhar o tempo de resposta.
+
+\begin{center}\begin{minipage}{\linewidth}\small\setstretch{1.05}
+\setlength{\larguratab}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\captionof{table}{Registro de eventos gerado pelo Processo 2}
+\begin{tabular}{|L{0.2000\larguratab}|L{0.5500\larguratab}|L{0.2500\larguratab}|}
+\hline \rowcolor{cabecalho}\textbf{Campo} & \textbf{Conteúdo} & \textbf{Origem} \\ \hline
+ID do caso & Número do pedido & Banco de pedidos \\ \hline
+Atividade & Pedido registrado; alerta enviado; falha no alerta; confirmação enviada; lembrete enviado; pedido respondido; pedido descartado & API e n8n \\ \hline
+Data e hora & Momento de cada atividade & API e n8n \\ \hline
+Recurso & Site, n8n ou responsável que marcou a resposta & API e n8n \\ \hline
+Atributos do caso & Tipo de área, cidade, página e campanha de origem, motivo do descarte & Formulário e Atendimento \\ \hline
+\end{tabular}
+\end{minipage}\end{center}
+
+Nome e telefone do cliente não precisam entrar no registro de eventos. O identificador do caso basta, o que segue o princípio de coleta mínima da LGPD.
+
+% ======================================================================
+\section{7. Garantia de qualidade dos modelos}
+\begin{itemize}
+  \item \textbf{Qualidade sintática.} Os dois arquivos foram importados no bpmn-js sem avisos e verificados com o bpmnlint, nas regras recomendadas, sem erros nem avisos. As regras conferem, entre outras coisas, a presença de eventos de início e de fim, os rótulos, gateways que dividem e juntam ao mesmo tempo, junções implícitas em tarefas e elementos desconectados.
+  \item \textbf{Qualidade semântica.} Cada elemento tem origem rastreável: um documento (D1 a D7), a observação (Tabela 6) ou uma hipótese (H1 a H9). No Processo 1, o que é hipótese está marcado no próprio diagrama. A validade completa depende da entrevista e de uma rodada de revisão com o proprietário.
+  \item \textbf{Qualidade pragmática.} Os modelos seguem as convenções de nomes da seção 4, são lidos da esquerda para a direita, têm uma raia por papel e todos os fluxos de mensagem nomeados. O tamanho é compatível com a finalidade: o Processo 1 tem 8 tarefas, 1 subprocesso, 5 gateways e 10 eventos; o Processo 2 tem 10 tarefas, 1 subprocesso, 5 gateways e 14 eventos.
+\end{itemize}
+
+% ======================================================================
+\section{8. Limitações e próximos passos}
+\begin{itemize}
+  \item O Processo 1 é um modelo AS-IS hipotético: o fluxo interno foi inferido e ainda não foi confirmado por quem executa o processo.
+  \item O Processo 2 depende de a Rigare aprovar o projeto do site e definir quem responde aos pedidos e em quanto tempo.
+\end{itemize}
+
+Próximos passos:\par\nopagebreak
+\begin{enumerate}
+  \item Realizar a entrevista com o roteiro, incluindo as perguntas do Apêndice A, e gravá-la com autorização.
+  \item Revisar o Processo 1: confirmar ou descartar cada hipótese, preencher os prazos e ajustar as raias.
+  \item Se a equipe tiver visões diferentes do processo, fazer uma reunião curta de validação com todos, no formato de workshop, que o capítulo indica para resolver visões conflitantes.
+  \item Coletar os números da hipótese H9 para a análise quantitativa.
+  \item Depois da implantação do TO-BE, usar o registro de eventos para comparar o processo real com o modelo.
+\end{enumerate}
+
+% ======================================================================
+\Needspace*{19\baselineskip}
+\section{9. Arquivos entregues}
+
+\begin{center}\begin{minipage}{\linewidth}\small\setstretch{1.05}
+\setlength{\larguratab}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
+\captionof{table}{Arquivos do projeto}
+\begin{tabular}{|L{0.5001\larguratab}|L{0.4999\larguratab}|}
+\hline \rowcolor{cabecalho}\textbf{Arquivo} & \textbf{Conteúdo} \\ \hline
+\nolinkurl{relatorio-descoberta-rigare.pdf} & Este relatório \\ \hline
+\nolinkurl{processo-1-atendimento-orcamento-asis.bpmn} & Modelo BPMN do Processo 1 (AS-IS) \\ \hline
+\nolinkurl{processo-1-atendimento-orcamento-asis.png} & Imagem do Processo 1 \\ \hline
+\nolinkurl{processo-2-captacao-orcamento-site-tobe.bpmn} & Modelo BPMN do Processo 2 (TO-BE) \\ \hline
+\nolinkurl{processo-2-captacao-orcamento-site-tobe.png} & Imagem do Processo 2 \\ \hline
+\end{tabular}
+\end{minipage}\end{center}
+
+\clearpage
+
+% ======================================================================
+\section{Apêndice A – Perguntas que validam as hipóteses}
+
+As perguntas numeradas fazem parte do roteiro de entrevista. As perguntas A1 a A4 foram acrescentadas a partir da modelagem.
+
+\begingroup\small\setstretch{1.05}
+\setlength{\larguratab}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|L{0.0800\larguratab}|L{0.7200\larguratab}|L{0.2000\larguratab}|}
+\caption{Perguntas da entrevista por hipótese}\\
+\hline \rowcolor{cabecalho}\textbf{Nº} & \textbf{Pergunta} & \textbf{Hipóteses} \\ \hline
+5 & Quantas pessoas trabalham aqui e quem cuida de quê? & H3 \\ \hline
+6 & Quando um cliente escolhe a Rigare, o que ele diz que pesou? Quando escolhe outra empresa, quem é e por quê? & H7 \\ \hline
+\endfirsthead
+\caption[]{Perguntas da entrevista por hipótese (continuação)}\\
+\hline \rowcolor{cabecalho}\textbf{Nº} & \textbf{Pergunta} & \textbf{Hipóteses} \\ \hline
+\endhead
+7 & Pense no último pedido de orçamento. Como ele chegou? O que aconteceu, passo a passo, até a resposta? & H1, H2, H4, H6, H8 \\ \hline
+8 & Quantos pedidos chegaram no último mês? E num mês bom? Há época do ano mais forte? & H9 \\ \hline
+9 & Desses pedidos, quantos viram contrato? Qual o valor médio de um contrato, por tipo de cliente? Quanto sobra de lucro, em média? & H6, H9 \\ \hline
+10 & Dos clientes do último ano, quantos vieram de indicação? E do Google? Como você sabe? & H2, H9 \\ \hline
+12 & Já perderam um orçamento por demora ou porque o cliente não conseguiu falar com vocês? O que aconteceu? & H5, H7 \\ \hline
+17 & Como vamos saber que funcionou? Quem pode registrar de onde veio cada contrato? & H2 \\ \hline
+25 & Quem vai responder aos leads, em quanto tempo e por qual número de WhatsApp? & H1; prazo do TO-BE \\ \hline
+30 & Fora a obra, qual tarefa repetitiva toma mais tempo da equipe? Qual foi a última vez que ela atrasou ou se perdeu? & H5 \\ \hline
+31 & Quem faz essa tarefa e por onde ela passa: WhatsApp, e-mail, planilha, papel ou algum sistema? Há dados de clientes nela? & H2 \\ \hline
+32 & Quantas vezes por semana isso acontece e quanto tempo leva? & H5, H9 \\ \hline
+A1 & Em que casos vocês vão ao local antes de orçar? Quem faz a visita? & H4 \\ \hline
+A2 & Por quanto tempo uma proposta vale? Depois de enviada, alguém procura o cliente se ele não responde? & H5 \\ \hline
+A3 & O que acontece quando o cliente pede para mudar a proposta? Quantas vezes isso costuma se repetir? & H6 \\ \hline
+A4 & Como a contratação é formalizada: contrato assinado, aceite por mensagem ou outro meio? & H8 \\ \hline
+\end{longtable}
+\endgroup
+
+\end{document}
