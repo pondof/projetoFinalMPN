@@ -4,6 +4,11 @@ Projeto da disciplina DIM0520 – Modelagem de Processos de Negócio (UFRN), de 
 
 O trabalho descobre e modela em BPMN como um pedido de orçamento chega à Rigare Soluções em Irrigação e o que acontece com ele até virar, ou não, um contrato. Há dois modelos: o processo atual (AS-IS) e a captação de pedidos pelo site novo (TO-BE).
 
+## Quem modelou
+
+- Processo 1 (AS-IS): Guilherme Augusto Pondofe Santana
+- Processo 2 (TO-BE): Carlos Alberto de Lima Neto
+
 ## Arquivos
 
 Tudo está na pasta `projeto-rigare/`.

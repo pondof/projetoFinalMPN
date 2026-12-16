@@ -129,17 +129,17 @@ Guilherme Augusto Pondofe Santana\par}
 
 A Rigare Soluções em Irrigação é uma empresa de Natal/RN que projeta, vende, instala e mantém sistemas de irrigação. Segundo o site da empresa, ela oferece oito serviços (projetos de irrigação, venda de equipamentos, aluguel de máquinas, montagem, manutenção, consultoria agronômica, topografia e automação) para condomínios e áreas comerciais, produtores rurais, campos esportivos e paredes verdes.
 
-O autor prepara para a empresa um projeto de site novo com captação de pedidos de orçamento. Antes de propor mudanças, foi preciso entender como um pedido de orçamento chega à Rigare e o que acontece com ele até virar, ou não, um contrato. Este relatório documenta essa descoberta, feita com os métodos do capítulo 5, e os modelos BPMN resultantes.
+Um dos autores prepara para a empresa um projeto de site novo com captação de pedidos de orçamento. Antes de propor mudanças, foi preciso entender como um pedido de orçamento chega à Rigare e o que acontece com ele até virar, ou não, um contrato. Este relatório documenta essa descoberta, feita com os métodos do capítulo 5, e os modelos BPMN resultantes.
 
 No ciclo de vida do BPM, o trabalho cobre a descoberta do processo, que produz o modelo AS-IS, e antecipa o redesenho, com um modelo TO-BE da entrada de pedidos pelo site. O TO-BE não é resultado da descoberta em si: ele vem dos documentos do projeto e mostra para onde a descoberta aponta.
 
 \begin{center}\begin{minipage}{\linewidth}\small\setstretch{1.05}
-\setlength{\larguratab}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
+\setlength{\larguratab}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
 \captionof{table}{Processos modelados}
-\begin{tabular}{|L{0.0600\larguratab}|L{0.3400\larguratab}|L{0.2200\larguratab}|L{0.3800\larguratab}|}
-\hline \rowcolor{cabecalho}\textbf{Nº} & \textbf{Processo} & \textbf{Situação} & \textbf{Arquivos} \\ \hline
-1 & Atendimento a pedido de orçamento & AS-IS (como acontece hoje) & \nolinkurl{processo-1-atendimento-orcamento-asis.bpmn} e .png \\ \hline
-2 & Captação de pedido de orçamento pelo site & TO-BE (proposto) & \nolinkurl{processo-2-captacao-orcamento-site-tobe.bpmn} e .png \\ \hline
+\begin{tabular}{|L{0.0500\larguratab}|L{0.2600\larguratab}|L{0.1700\larguratab}|L{0.3200\larguratab}|L{0.2000\larguratab}|}
+\hline \rowcolor{cabecalho}\textbf{Nº} & \textbf{Processo} & \textbf{Situação} & \textbf{Arquivos} & \textbf{Modelagem} \\ \hline
+1 & Atendimento a pedido de orçamento & AS-IS (como acontece hoje) & \nolinkurl{processo-1-atendimento-orcamento-asis.bpmn} e .png & Guilherme Augusto Pondofe Santana \\ \hline
+2 & Captação de pedido de orçamento pelo site & TO-BE (proposto) & \nolinkurl{processo-2-captacao-orcamento-site-tobe.bpmn} e .png & Carlos Alberto de Lima Neto \\ \hline
 \end{tabular}
 \end{minipage}\end{center}
 
@@ -155,7 +155,7 @@ O capítulo 5 divide a descoberta em quatro tarefas: definir a configuração, r
 \captionof{table}{Papéis na descoberta}
 \begin{tabular}{|L{0.2400\larguratab}|L{0.3600\larguratab}|L{0.4000\larguratab}|}
 \hline \rowcolor{cabecalho}\textbf{Papel} & \textbf{Quem} & \textbf{Participação} \\ \hline
-Analista de processos & O autor & Coleta das informações, análise e modelagem \\ \hline
+Analista de processos & Os autores & Coleta das informações, análise e modelagem \\ \hline
 Dono do processo & Proprietário da Rigare & Valida os modelos e decide sobre as mudanças \\ \hline
 Especialistas no domínio & Proprietário e as pessoas que atendem os pedidos e elaboram os orçamentos & Fonte das respostas na entrevista. Nomes e papéis serão confirmados na pergunta 5 do roteiro \\ \hline
 \end{tabular}
@@ -163,7 +163,7 @@ Especialistas no domínio & Proprietário e as pessoas que atendem os pedidos e 
 
 \textbf{Perspectiva.} Os modelos adotam a perspectiva da Rigare, que executa o processo, assim como o exemplo do capítulo adota a do vendedor. O cliente aparece como participante externo, em um pool fechado (caixa-preta), ligado à Rigare por fluxos de mensagem.
 
-\textbf{Relação com a empresa.} A Rigare é uma empresa familiar, e o proprietário é parente do autor. Isso facilita o acesso, mas aumenta o risco de respostas de cortesia. Por isso o roteiro de entrevista pede casos reais e números, e as frases do entrevistado são anotadas literalmente.
+\textbf{Relação com a empresa.} A Rigare é uma empresa familiar, e o proprietário é parente de um dos autores. Isso facilita o acesso, mas aumenta o risco de respostas de cortesia. Por isso o roteiro de entrevista pede casos reais e números, e as frases do entrevistado são anotadas literalmente.
 
 \begin{center}\begin{minipage}{\linewidth}\small\setstretch{1.05}
 \setlength{\larguratab}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
@@ -219,7 +219,7 @@ D2 & Medições do site: PageSpeed Insights (05/11/2026) e estatísticas do Jetp
 \hline \rowcolor{cabecalho}\textbf{Nº} & \textbf{Documento} & \textbf{O que forneceu ao modelo} & \textbf{Limitação} \\ \hline
 \endhead
 D3 & Perfil da Empresa no Google (nota 4,7) & Segunda porta de entrada do cliente, com telefone e endereço & Não se sabe quem controla o perfil nem quantos contatos ele gera \\ \hline
-D4 & Plano de melhoria do site e proposta comercial (rascunho) & Requisitos do cenário desejado: formulário curto, registro com a página de origem, alerta à equipe, confirmação ao cliente, lembrete de pedido sem resposta e tratamento de falhas & Escritos pelo autor e ainda não aprovados pela Rigare \\ \hline
+D4 & Plano de melhoria do site e proposta comercial (rascunho) & Requisitos do cenário desejado: formulário curto, registro com a página de origem, alerta à equipe, confirmação ao cliente, lembrete de pedido sem resposta e tratamento de falhas & Escritos pelos autores e ainda não aprovados pela Rigare \\ \hline
 D5 & Protótipo de telas (5 telas de celular) & Sequência do cliente no TO-BE: início, página de serviço, formulário com escolha da área, confirmação e aviso recebido pela equipe & Protótipo com dados fictícios \\ \hline
 D6 & Fluxo do n8n “Rigare – Alerta de novo lead”, exportado em JSON & Gatilho por webhook, verificação de nome e WhatsApp, alerta por e-mail e três respostas: sucesso, dados inválidos e falha no alerta. É a base dos eventos de erro do TO-BE & Versão de teste, ainda sem banco de dados nem lembrete \\ \hline
 D7 & Exemplos de automações (1 página) & Lembrete de resposta, que exige marcar o pedido como respondido; origem do pedido; resumo mensal; retorno de proposta & Lista de ideias para escolher com o cliente, não um escopo \\ \hline
@@ -236,7 +236,7 @@ D7 & Exemplos de automações (1 página) & Lembrete de resposta, que exige marc
 
 \subsection{3.3 Observação no papel de cliente}
 
-Na observação com papel ativo, o analista desempenha um papel no processo. Em 4 de novembro de 2026, o autor fez o papel de alguém que procura irrigação em Natal e quer pedir um orçamento pelo celular. Fez três buscas no Google pelo celular, abriu o site, procurou como pedir orçamento e chegou à página de contato. Cada tela foi registrada em captura no formato de celular. A Tabela 6 mostra o que foi encontrado em cada passo.
+Na observação com papel ativo, o analista desempenha um papel no processo. Em 4 de novembro de 2026, um dos autores fez o papel de alguém que procura irrigação em Natal e quer pedir um orçamento pelo celular. Fez três buscas no Google pelo celular, abriu o site, procurou como pedir orçamento e chegou à página de contato. Cada tela foi registrada em captura no formato de celular. A Tabela 6 mostra o que foi encontrado em cada passo.
 
 \begin{center}\begin{minipage}{\linewidth}\small\setstretch{1.05}
 \setlength{\larguratab}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
@@ -255,7 +255,7 @@ Na observação com papel ativo, o analista desempenha um papel no processo. Em 
 \centering
 \includegraphics[height=12.3cm]{figuras/pagina-contato.png}
 \caption{Página de contato do site atual, no formato de celular}
-\fonte{Fonte: captura feita pelo autor em 04/11/2026.}
+\fonte{Fonte: captura feita pelos autores em 04/11/2026.}
 \end{figure}
 
 \textbf{Principal consequência para o modelo.} A observação definiu o limite inicial do processo AS-IS. O processo da Rigare só começa quando o contato chega a alguém da empresa. Uma ligação não atendida ou um número digitado errado nunca inicia o processo e não deixa registro. Como essa perda acontece antes do evento de início, ela aparece no modelo como anotação, e não como caminho do fluxo.
@@ -264,7 +264,7 @@ Na observação com papel ativo, o analista desempenha um papel no processo. Em 
 
 \subsection{3.4 Entrevista: roteiro preparado}
 
-O roteiro tem 33 perguntas em seis blocos, para 75 minutos: negócio e clientes; como os orçamentos acontecem hoje; resultado esperado; restrições, decisão e operação; trabalho repetitivo; e uma parte final em que o autor mostra o diagnóstico e o protótipo, deixada para o fim para não induzir as respostas. Ele segue as orientações do capítulo para entrevistas:
+O roteiro tem 33 perguntas em seis blocos, para 75 minutos: negócio e clientes; como os orçamentos acontecem hoje; resultado esperado; restrições, decisão e operação; trabalho repetitivo; e uma parte final em que o analista mostra o diagnóstico e o protótipo, deixada para o fim para não induzir as respostas. Ele segue as orientações do capítulo para entrevistas:
 \begin{itemize}
   \item \textbf{Parte do evento de início.} A pergunta central é: “Pense no último pedido de orçamento. Como ele chegou? O que aconteceu, passo a passo, até a resposta?”. Partir de um caso real e só depois abstrair também enfrenta o pensamento em nível de instância.
   \item \textbf{Combina perguntas estruturadas e abertas.} As estruturadas confirmam ou derrubam as hipóteses H1 a H9 (seção 3.5). As abertas, como “Quando um cliente escolhe outra empresa, quem é e por quê?”, deixam espaço para o que o analista não previu.
@@ -312,6 +312,7 @@ A modelagem seguiu os cinco passos do capítulo: (1) identificar os limites do p
 
 % ======================================================================
 \section{5. Processo 1 (AS-IS): atendimento a pedido de orçamento}
+\textbf{Modelagem:} Guilherme Augusto Pondofe Santana.
 
 \Needspace*{13\baselineskip}
 \subsection{5.1 Limites do processo}
@@ -438,7 +439,7 @@ O diagrama completo do Processo 1 está na Figura 2, a seguir, e no arquivo \nol
 
 \Needspace*{17\baselineskip}
 \subsection{5.6 Diagrama do Processo 1}
-\diagrama{figuras/processo-1-atendimento-orcamento-asis.png}{Processo 1 (AS-IS): atendimento a pedido de orçamento}{Fonte: elaborado pelo autor (arquivo \nolinkurl{processo-1-atendimento-orcamento-asis.bpmn}).}
+\diagrama{figuras/processo-1-atendimento-orcamento-asis.png}{Processo 1 (AS-IS): atendimento a pedido de orçamento}{Fonte: elaborado por Guilherme Augusto Pondofe Santana (arquivo \nolinkurl{processo-1-atendimento-orcamento-asis.bpmn}).}
 
 \subsection{5.7 Pontos fracos para a análise}
 
@@ -453,6 +454,8 @@ A descoberta já indica onde o processo atual perde pedidos ou informação. Est
 
 % ======================================================================
 \section{6. Processo 2 (TO-BE): captação de pedido de orçamento pelo site}
+
+\textbf{Modelagem:} Carlos Alberto de Lima Neto.
 
 O Processo 2 descreve a entrada de pedidos com o site novo. Ele substitui o trecho inicial do Processo 1, do contato até o pedido chegar à equipe, e devolve o pedido ao Processo 1 no subprocesso “Preparar proposta técnica”. Foi construído a partir dos documentos D4 a D7. WhatsApp e telefone continuam disponíveis em todas as páginas, agora clicáveis, e esses contatos seguem o Processo 1.
 
@@ -580,7 +583,7 @@ O diagrama completo do Processo 2 está na Figura 3, a seguir, e no arquivo \nol
 
 \Needspace*{21\baselineskip}
 \subsection{6.6 Diagrama do Processo 2}
-\diagrama{figuras/processo-2-captacao-orcamento-site-tobe.png}{Processo 2 (TO-BE): captação de pedido de orçamento pelo site}{Fonte: elaborado pelo autor (arquivo \nolinkurl{processo-2-captacao-orcamento-site-tobe.bpmn}).}
+\diagrama{figuras/processo-2-captacao-orcamento-site-tobe.png}{Processo 2 (TO-BE): captação de pedido de orçamento pelo site}{Fonte: elaborado por Carlos Alberto de Lima Neto (arquivo \nolinkurl{processo-2-captacao-orcamento-site-tobe.bpmn}).}
 
 \Needspace*{14\baselineskip}
 \subsection{6.7 O que muda em relação ao AS-IS}
